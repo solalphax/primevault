@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRIMEVAULT Digital Capital — Forex & Crypto Trading</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:#0a0e14; color:#e6e9ef; }
+  a { text-decoration:none; color:inherit; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:18px 6%; position:sticky; top:0;
+    background:rgba(10,14,20,.92); backdrop-filter:blur(10px); border-bottom:1px solid #1c2532; z-index:100; }
+  .logo { font-size:20px; font-weight:800; color:#fff; }
+  .logo span { color:#2f7bff; }
+  .nav-links { display:flex; gap:26px; font-size:14px; color:#9aa4b2; }
+  .nav-links a:hover { color:#fff; }
+  .btn { padding:11px 22px; border-radius:10px; font-weight:700; font-size:14px; border:none; cursor:pointer; }
+  .btn-primary { background:#2f7bff; color:#fff; }
+  .btn-primary:hover { background:#1f63d8; }
+  .btn-outline { background:transparent; border:1px solid #2f7bff; color:#2f7bff; }
+  .hero { text-align:center; padding:80px 6% 50px; }
+  .hero h1 { font-size:46px; line-height:1.15; margin-bottom:18px; }
+  .hero h1 span { color:#2f7bff; }
+  .hero p { color:#9aa4b2; max-width:620px; margin:0 auto 32px; font-size:17px; }
+  .hero-btns { display:flex; gap:14px; justify-content:center; }
+  .ticker-wrap { overflow:hidden; border-block:1px solid #1c2532; background:#0d1219; padding:13px 0; }
+  .ticker { display:flex; gap:44px; white-space:nowrap; animation:scroll 30s linear infinite; }
+  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .tk { font-size:14px; } .tk b { color:#fff; } .up{color:#22c55e} .down{color:#ef4444}
+  section { padding:64px 6%; }
+  .sec-title { font-size:28px; margin-bottom:8px; }
+  .sec-sub { color:#9aa4b2; margin-bottom:36px; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+  .card { background:#111722; border:1px solid #1c2532; border-radius:16px; padding:26px; }
+  .card h3 { margin:14px 0 8px; font-size:18px; }
+  .card p { color:#9aa4b2; font-size:14px; line-height:1.6; }
+  .icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; background:#16233a; }
+  table { width:100%; border-collapse:collapse; background:#111722; border-radius:14px; overflow:hidden; }
+  th,td { padding:14px 18px; text-align:left; font-size:14px; border-bottom:1px solid #1c2532; }
+  th { color:#9aa4b2; font-weight:600; background:#0d1219; }
+  footer { border-top:1px solid #1c2532; padding:30px 6%; color:#66707e; font-size:13px; line-height:1.8; }
+  @media(max-width:640px){ .nav-links{display:none} .hero h1{font-size:32px} }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">PRIME<span>VAULT</span></div>
+  <div class="nav-links">
+    <a href="#markets">Markets</a><a href="#features">Features</a><a href="#why">Why Us</a>
+  </div>
+  <a href="auth.html"><button class="btn btn-primary">Get Started</button></a>
+</nav>
+
+<div class="hero">
+  <h1>Trade <span>Forex</span> & <span>Crypto</span> with Confidence</h1>
+  <p>PRIMEVAULT Digital Capital gives you a modern, fast and secure platform to trade global currency pairs and digital assets — all from one account.</p>
+  <div class="hero-btns">
+    <a href="auth.html"><button class="btn btn-primary">Open Free Account</button></a>
+    <a href="#markets"><button class="btn btn-outline">View Markets</button></a>
+  </div>
+</div>
+
+<div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+
+<section id="features">
+  <h2 class="sec-title">Platform Features</h2>
+  <p class="sec-sub">Everything you need to trade, track and manage your portfolio.</p>
+  <div class="grid3">
+    <div class="card"><div class="icon">📊</div><h3>Advanced Trading</h3><p>Trade 20+ forex pairs and top cryptocurrencies with flexible leverage and instant execution.</p></div>
+    <div class="card"><div class="icon">🔒</div><h3>Secure Vault</h3><p>Your account is protected with encryption and multi-layer security controls.</p></div>
+    <div class="card"><div class="icon">📱</div><h3>Anywhere Access</h3><p>Fully responsive platform — trade from desktop, tablet or mobile with the same account.</p></div>
+    <div class="card"><div class="icon">⚡</div><h3>Fast Deposits & Withdrawals</h3><p>Fund your account quickly and request withdrawals with transparent processing status.</p></div>
+    <div class="card"><div class="icon">📈</div><h3>Portfolio Analytics</h3><p>Live P/L tracking, position management and full transaction history in real time.</p></div>
+    <div class="card"><div class="icon">🤝</div><h3>Referral Program</h3><p>Earn bonuses by inviting friends to the platform with your personal referral link.</p></div>
+  </div>
+</section>
+
+<section id="markets">
+  <h2 class="sec-title">Live Markets</h2>
+  <p class="sec-sub">Simulated live prices — refreshed automatically.</p>
+  <table>
+    <thead><tr><th>Asset</th><th>Type</th><th>Price</th><th>24h Change</th></tr></thead>
+    <tbody id="marketRows"></tbody>
+  </table>
+</section>
+
+<section id="why">
+  <h2 class="sec-title">Why PRIMEVAULT?</h2>
+  <p class="sec-sub">Built for both new and experienced traders.</p>
+  <div class="grid3">
+    <div class="card"><div class="icon">🎯</div><h3>Intuitive Interface</h3><p>A clean, modern dashboard that puts your balance, positions and markets one tap away.</p></div>
+    <div class="card"><div class="icon">💬</div><h3>Dedicated Support</h3><p>Our team is available around the clock to help with your account and trades.</p></div>
+    <div class="card"><div class="icon">🛡️</div><h3>Transparent Fees</h3><p>Simple, upfront pricing with no hidden charges on deposits, trades or withdrawals.</p></div>
+  </div>
+</section>
+
+<footer>
+  <b style="color:#9aa4b2">PRIMEVAULT Digital Capital</b><br>
+  Simulated trading environment — no real funds. All prices, balances and trading are simulated.
+  Trading forex and crypto involves risk. Past performance does not guarantee future results.
+</footer>
+
+<script>
+const ASSETS = [
+  {sym:'BTC/USD', type:'Crypto', p:97400},{sym:'ETH/USD', type:'Crypto', p:3680},
+  {sym:'SOL/USD', type:'Crypto', p:218},{sym:'BNB/USD', type:'Crypto', p:695},
+  {sym:'ADA/USD', type:'Crypto', p:1.05},{sym:'XRP/USD', type:'Crypto', p:2.35},
+  {sym:'EUR/USD', type:'Forex', p:1.0860},{sym:'GBP/USD', type:'Forex', p:1.2690},
+  {sym:'USD/JPY', type:'Forex', p:154.20},{sym:'AUD/USD', type:'Forex', p:0.6510},
+  {sym:'XAU/USD', type:'Commodity', p:2640},
+];
+let prices = JSON.parse(localStorage.getItem('pv_prices')||'null')
+  || ASSETS.map(a=>({...a, chg:+(Math.random()*4-2).toFixed(2)}));
+function tick(){
+  prices.forEach(a=>{ const d=(Math.random()-0.5)*0.004; a.p=+(a.p*(1+d)).toFixed(a.p<10?4:2); a.chg=+(a.chg+(Math.random()-0.5)*0.15).toFixed(2); });
+  localStorage.setItem('pv_prices', JSON.stringify(prices));
+  render();
+}
+function render(){
+  document.getElementById('ticker').innerHTML = prices.concat(prices).map(a=>
+    `<span class="tk"><b>${a.sym}</b> $${a.p.toLocaleString()} <span class="${a.chg>=0?'up':'down'}">${a.chg>=0?'▲':'▼'} ${Math.abs(a.chg).toFixed(2)}%</span></span>`).join('');
+  document.getElementById('marketRows').innerHTML = prices.map(a=>
+    `<tr><td><b>${a.sym}</b></td><td>${a.type}</td><td>$${a.p.toLocaleString()}</td>
+     <td class="${a.chg>=0?'up':'down'}">${a.chg>=0?'+':''}${a.chg.toFixed(2)}%</td></tr>`).join('');
+}
+setInterval(tick, 2500); render();
+</script>
+</body>
+</html>
