@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet — PRIMEVAULT Digital Capital</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:#0a0e14; color:#e6e9ef; max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:16px 18px; }
+  .topbar h2 { font-size:17px; }
+  .topbar .back { background:none; border:none; color:#e6e9ef; font-size:22px; cursor:pointer; }
+  .bal-strip { margin:4px 16px 16px; background:linear-gradient(135deg,#1a5cff,#2f7bff); border-radius:16px; padding:20px; }
+  .bal-strip .lbl { font-size:11px; opacity:.85; letter-spacing:1px; }
+  .bal-strip .amt { font-size:28px; font-weight:800; margin-top:4px; }
+  .tabs { display:flex; background:#111722; border-radius:12px; padding:4px; margin:0 16px 16px; }
+  .tabs button { flex:1; padding:12px; border:none; background:transparent; color:#9aa4b2; font-weight:700; border-radius:9px; cursor:pointer; }
+  .tabs button.active { background:#2f7bff; color:#fff; }
+  .panel { margin:0 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:20px; }
+  .panel label { display:block; font-size:12px; color:#9aa4b2; margin:14px 0 6px; }
+  .panel input, .panel select { width:100%; background:#0d1219; border:1px solid #1c2532; border-radius:10px; padding:12px; color:#fff; font-size:14px; outline:none; }
+  .addr-box { background:#0d1219; border:1px dashed #2f7bff; border-radius:12px; padding:14px; font-size:12px; word-break:break-all; color:#9aa4b2; margin-top:8px; }
+  .addr-box .net { display:inline-block; font-size:10px; background:rgba(245,158,11,.15); color:#f59e0b; padding:2px 8px; border-radius:5px; font-weight:700; margin-bottom:8px; }
+  .copy-btn { margin-top:10px; width:100%; padding:11px; background:#1c2532; border:none; color:#e6e9ef; border-radius:10px; font-weight:700; cursor:pointer; }
+  .submit { width:100%; padding:14px; margin-top:18px; background:#2f7bff; color:#fff; border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; }
+  .note { font-size:11px; color:#66707e; margin-top:12px; line-height:1.6; }
+  .msg { font-size:13px; text-align:center; min-height:18px; margin-top:12px; }
+  .err { color:#ef4444; } .ok { color:#22c55e; }
+  .pending-note { margin:0 16px; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.3); color:#f59e0b; border-radius:12px; padding:12px 14px; font-size:12px; margin-bottom:14px; display:none; }
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
+  .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
+  .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
+  footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back" onclick="location.href='dashboard.html'">‹</button>
+  <h2>Wallet</h2>
+</div>
+
+<div class="bal-strip">
+  <div class="lbl">AVAILABLE BALANCE</div>
+  <div class="amt" id="balAmt">$0.00</div>
+</div>
+
+<div class="pending-note" id="pendingNote">⏳ Transaction processing… balance updates automatically.</div>
+
+<div class="tabs">
+  <button id="tabDep" class="active" onclick="switchTab('deposit')">Deposit</button>
+  <button id="tabWd" onclick="switchTab('withdraw')">Withdraw</button>
+</div>
+
+<!-- DEPOSIT -->
+<div class="panel" id="depPanel">
+  <label>Select Asset</label>
+  <select id="depAsset" onchange="showAddr()"></select>
+  <label>Deposit Address</label>
+  <div class="addr-box"><span class="net">PLACEHOLDER · TESTNET</span><br><span id="addr"></span></div>
+  <button class="copy-btn" onclick="copyAddr()">📋 Copy Address</button>
+  <label>Amount (USD)</label>
+  <input id="depAmt" type="number" min="1" placeholder="e.g. 500">
+  <button class="submit" onclick="doDeposit()">Confirm Deposit</button>
+  <div class="msg" id="depMsg"></div>
+  <div class="note">Simulated deposit flow — send nothing to this address. In this demo, confirming credits your balance after a short confirmation delay. A real deployment would connect a payment processor or custodial wallet here.</div>
+</div>
+
+<!-- WITHDRAW -->
+<div class="panel" id="wdPanel" style="display:none">
+  <label>Amount (USD)</label>
+  <input id="wdAmt" type="number" min="1" placeholder="e.g. 100">
+  <label>Destination Address</label>
+  <input id="wdAddr" placeholder="Your external wallet address">
+  <label>Asset Network</label>
+  <select id="wdAsset"></select>
+  <button class="submit" style="background:#ef4444" onclick="doWithdraw()">Request Withdrawal</button>
+  <div class="msg" id="wdMsg"></div>
+  <div class="note">Withdrawal requests are processed after a short security review in this simulation. A 1% processing fee applies.</div>
+</div>
+
+<div class="bottom-nav">
+  <a href="dashboard.html"><span class="n-icon">🏠</span>Home</a>
+  <a href="trade.html"><span class="n-icon">📊</span>Trade</a>
+  <a href="portfolio.html"><span class="n-icon">💼</span>Portfolio</a>
+  <a href="portfolio.html#positions"><span class="n-icon">📍</span>Positions</a>
+  <a href="profile.html"><span class="n-icon">👤</span>Account</a>
+</div>
+
+<footer>Simulated trading environment — no real funds.</footer>
+
+<script>
+// PLACEHOLDER addresses only — never put real wallet addresses here.
+const ADDRS = {
+  'Bitcoin (BTC)':  'tb1qPLACEHOLDERDEMO00000000000000000000000',
+  'Ethereum (ETH)': '0xDEMO00000000000000000000000000000000dead',
+  'BNB (BEP-20)':   '0xDEMO00000000000000000000000000000000bsc1',
+  'Solana (SOL)':   'DEMO1111111111111111111111111111111111111',
+  'Cardano (ADA)':  'addr1qDEMO00000000000000000000000000000000',
+  'Litecoin (LTC)': 'tltc1qPLACEHOLDERDEMO0000000000000000000',
+  'Avalanche (AVAX)':'0xDEMO00000000000000000000000000000000avax',
+};
+
+const email = localStorage.getItem('pv_session');
+if(!email) location.href='auth.html';
+const KEY = 'pv_acct_'+email;
+let acct = JSON.parse(localStorage.getItem(KEY));
+if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
+
+const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){ localStorage.setItem(KEY, JSON.stringify(acct)); }
+
+const opts = Object.keys(ADDRS).map(k=>`<option>${k}</option>`).join('');
+document.getElementById('depAsset').innerHTML = opts;
+document.getElementById('wdAsset').innerHTML = opts;
+
+function showAddr(){ document.getElementById('addr').textContent = ADDRS[document.getElementById('depAsset').value]; }
+function copyAddr(){
+  navigator.clipboard.writeText(document.getElementById('addr').textContent).then(()=>alert('Address copied.'));
+}
+function switchTab(t){
+  document.getElementById('tabDep').classList.toggle('active', t==='deposit');
+  document.getElementById('tabWd').classList.toggle('active', t==='withdraw');
+  document.getElementById('depPanel').style.display = t==='deposit' ? 'block':'none';
+  document.getElementById('wdPanel').style.display  = t==='withdraw' ? 'block':'none';
+}
+function render(){ document.getElementById('balAmt').textContent = fmt(acct.balance); }
+function dmsg(t,c=''){ const m=document.getElementById('depMsg'); m.textContent=t; m.className='msg '+c; }
+function wmsg(t,c=''){ const m=document.getElementById('wdMsg'); m.textContent=t; m.className='msg '+c; }
+
+function doDeposit(){
+  const amt = parseFloat(document.getElementById('depAmt').value);
+  if(!amt || amt<=0) return dmsg('Enter a valid amount.','err');
+  dmsg('Awaiting network confirmations…','ok');
+  acct.transactions.unshift({type:'DEPOSIT', asset:document.getElementById('depAsset').value, amount:amt, status:'PENDING', date:Date.now()});
+  save();
+  setTimeout(()=>{
+    const tx = acct.transactions.find(t=>t.status==='PENDING' && t.type==='DEPOSIT');
+    if(tx){ tx.status='COMPLETED'; acct.balance+=amt; acct.totalDeposits+=amt; save(); }
+    render(); dmsg('Deposit confirmed: '+fmt(amt)+' credited.','ok');
+    document.getElementById('depAmt').value='';
+  }, 6000);
+}
+
+function doWithdraw(){
+  const amt = parseFloat(document.getElementById('wdAmt').value);
+  const addr = document.getElementById('wdAddr').value.trim();
+  if(!amt || amt<=0) return wmsg('Enter a valid amount.','err');
+  if(amt > acct.balance) return wmsg('Insufficient balance.','err');
+  if(addr.length < 10) return wmsg('Enter a valid destination address.','err');
+  const fee = +(amt*0.01).toFixed(2);
+  acct.balance -= amt;
+  acct.totalWithdrawals += (amt - fee);
+  acct.transactions.unshift({type:'WITHDRAW', asset:document.getElementById('wdAsset').value, amount:amt-fee, status:'PROCESSING', date:Date.now()});
+  save(); render();
+  wmsg('Withdrawal of '+fmt(amt-fee)+' requested (fee '+fmt(fee)+').','ok');
+  document.getElementById('wdAmt').value=''; document.getElementById('wdAddr').value='';
+  setTimeout(()=>{
+    const tx = acct.transactions.find(t=>t.status==='PROCESSING' && t.type==='WITHDRAW');
+    if(tx){ tx.status='COMPLETED'; save(); }
+    wmsg('Withdrawal completed.','ok');
+  }, 8000);
+}
+
+// honor ?tab=withdraw from dashboard button
+const q = new URLSearchParams(location.search);
+if(q.get('tab')==='withdraw') switchTab('withdraw');
+
+showAddr(); render();
+</script>
+</body>
+</html>
