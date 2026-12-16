@@ -6,31 +6,59 @@
 <title>Account — PRIMEVAULT Digital Capital</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-  body { background:#0a0e14; color:#e6e9ef; max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; }
+  :root { --bg:#0a0e14; --card:#111722; --border:#1c2532; --input:#0d1219; --text:#e6e9ef; --muted:#9aa4b2; --dim:#66707e; }
+  body.light { --bg:#f4f6fa; --card:#ffffff; --border:#e2e8f0; --input:#f1f5f9; --text:#1a202c; --muted:#4a5568; --dim:#718096; }
+  body { background:var(--bg); color:var(--text); max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; transition:background .3s, color .3s; }
   .topbar { display:flex; align-items:center; gap:12px; padding:16px 18px; }
   .topbar h2 { font-size:17px; }
-  .topbar .back { background:none; border:none; color:#e6e9ef; font-size:22px; cursor:pointer; }
-  .pcard { margin:6px 16px 14px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:20px; display:flex; align-items:center; gap:16px; }
-  .pav { width:56px; height:56px; border-radius:50%; background:#2f7bff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; }
-  .pcard .nm { font-size:17px; font-weight:800; }
-  .pcard .em { font-size:13px; color:#9aa4b2; margin-top:3px; }
-  .panel { margin:0 16px 14px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px 20px; }
-  .panel h3 { font-size:14px; margin-bottom:12px; }
-  .row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #1c2532; font-size:14px; }
-  .row:last-child { border-bottom:none; }
-  .row .k { color:#9aa4b2; }
-  .toggle { width:44px; height:24px; background:#1c2532; border-radius:20px; position:relative; cursor:pointer; }
+  .topbar .back { background:none; border:none; color:var(--text); font-size:22px; cursor:pointer; }
+  /* PROFILE CARD */
+  .pcard { margin:6px 16px 14px; background:linear-gradient(135deg,#1a5cff,#2f7bff); border-radius:18px; padding:22px 20px; color:#fff; }
+  .pcard .row1 { display:flex; align-items:center; gap:16px; }
+  .pav { width:58px; height:58px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; border:2px solid rgba(255,255,255,.5); }
+  .pcard .nm { font-size:18px; font-weight:800; }
+  .pcard .em { font-size:12px; opacity:.85; margin-top:3px; }
+  .tier { display:inline-block; margin-top:8px; font-size:10px; font-weight:800; background:rgba(34,197,94,.25); color:#a7f3c7; padding:4px 10px; border-radius:20px; letter-spacing:.5px; }
+  .edit-btn { margin-left:auto; background:rgba(255,255,255,.16); border:none; color:#fff; padding:8px 14px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer; }
+  .mini-stats { display:flex; margin-top:18px; border-top:1px solid rgba(255,255,255,.2); padding-top:14px; }
+  .mini-stats .ms { flex:1; text-align:center; }
+  .mini-stats .ms b { font-size:16px; display:block; }
+  .mini-stats .ms span { font-size:10px; opacity:.8; }
+  /* SECTIONS */
+  .sec { margin:0 16px 14px; background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .sec-t { font-size:12px; font-weight:800; color:var(--muted); letter-spacing:.8px; padding:14px 18px 10px; text-transform:uppercase; }
+  .item { display:flex; align-items:center; gap:14px; padding:14px 18px; border-top:1px solid var(--border); cursor:pointer; font-size:14px; }
+  .item .ic { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; background:var(--input); flex-shrink:0; }
+  .item .tx { flex:1; }
+  .item .tx .t1 { font-weight:700; font-size:14px; }
+  .item .tx .t2 { font-size:11px; color:var(--dim); margin-top:2px; }
+  .item .arrow { color:var(--dim); font-size:18px; }
+  .toggle { width:44px; height:24px; background:var(--border); border-radius:20px; position:relative; cursor:pointer; transition:.2s; flex-shrink:0; }
   .toggle.on { background:#2f7bff; }
   .toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; background:#fff; border-radius:50%; transition:.2s; }
   .toggle.on::after { left:23px; }
-  .ref-box { background:#0d1219; border:1px dashed #2f7bff; border-radius:10px; padding:12px; font-size:12px; color:#9aa4b2; word-break:break-all; margin-top:10px; }
-  .btn { width:100%; padding:14px; margin:6px 16px; width:calc(100% - 32px); border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; }
+  .kyc { display:flex; align-items:center; gap:12px; padding:12px 18px; border-top:1px solid var(--border); font-size:13px; }
+  .kyc .st-ic { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; background:var(--input); color:var(--dim); flex-shrink:0; }
+  .kyc.done .st-ic { background:rgba(34,197,94,.15); color:#22c55e; }
+  .kyc .k-btn { margin-left:auto; font-size:11px; font-weight:700; color:#2f7bff; background:none; border:1px solid var(--border); padding:6px 12px; border-radius:8px; cursor:pointer; }
+  .kyc.done .k-btn { color:#22c55e; border-color:rgba(34,197,94,.3); }
+  .ref-box { margin:0 18px 16px; background:var(--input); border:1px dashed #2f7bff; border-radius:10px; padding:12px; font-size:12px; color:var(--muted); word-break:break-all; }
+  .btn { width:calc(100% - 32px); margin:6px 16px; padding:14px; border:none; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; }
   .btn-logout { background:rgba(239,68,68,.12); color:#ef4444; }
-  .kyc-step { display:flex; align-items:center; gap:12px; padding:10px 0; font-size:14px; }
-  .kyc-step .ic { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; background:#1c2532; color:#66707e; }
-  .kyc-step.done .ic { background:rgba(34,197,94,.15); color:#22c55e; }
-  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
-  .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
+  .btn-ghost { background:var(--card); color:var(--text); border:1px solid var(--border); }
+  /* MODAL */
+  .modal-ov { position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:center; justify-content:center; z-index:100; padding:24px; }
+  .modal-ov.show { display:flex; }
+  .modal { width:100%; max-width:360px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px 20px; }
+  .modal h3 { font-size:16px; margin-bottom:14px; }
+  .modal input { width:100%; background:var(--input); border:1px solid var(--border); border-radius:10px; padding:12px; color:var(--text); font-size:14px; outline:none; margin-bottom:12px; }
+  .modal .row { display:flex; gap:10px; }
+  .modal .row button { flex:1; padding:12px; border:none; border-radius:10px; font-weight:700; cursor:pointer; }
+  /* TOAST */
+  #toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px); background:#22c55e; color:#fff; padding:12px 22px; border-radius:12px; font-size:13px; font-weight:700; opacity:0; transition:.3s; z-index:200; pointer-events:none; max-width:90%; text-align:center; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:var(--input); border-top:1px solid var(--border); display:flex; padding:10px 0 14px; z-index:50; }
+  .bottom-nav a { flex:1; text-align:center; color:var(--dim); font-size:11px; text-decoration:none; }
   .bottom-nav a.active { color:#2f7bff; }
   .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
   footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
@@ -43,37 +71,118 @@
   <h2>Account</h2>
 </div>
 
+<!-- PROFILE CARD -->
 <div class="pcard">
-  <div class="pav" id="pav">P</div>
-  <div>
-    <div class="nm" id="pname">Trader</div>
-    <div class="em" id="pemail">—</div>
+  <div class="row1">
+    <div class="pav" id="pav">P</div>
+    <div>
+      <div class="nm" id="pname">Trader</div>
+      <div class="em" id="pemail">—</div>
+      <span class="tier">✓ VERIFIED ACCOUNT</span>
+    </div>
+    <button class="edit-btn" onclick="openModal('name')">Edit</button>
+  </div>
+  <div class="mini-stats">
+    <div class="ms"><b id="msTrades">0</b><span>TRADES</span></div>
+    <div class="ms"><b id="msDep">$0</b><span>DEPOSITED</span></div>
+    <div class="ms"><b id="msWd">$0</b><span>WITHDRAWN</span></div>
   </div>
 </div>
 
-<div class="panel">
-  <h3>Verification</h3>
-  <div class="kyc-step done"><span class="ic">✓</span> Email verified</div>
-  <div class="kyc-step"><span class="ic">2</span> Identity document <span style="margin-left:auto;color:#66707e;font-size:12px">Optional</span></div>
-  <div class="kyc-step"><span class="ic">3</span> Proof of address <span style="margin-left:auto;color:#66707e;font-size:12px">Optional</span></div>
+<!-- VERIFICATION CENTER -->
+<div class="sec" id="verification">
+  <div class="sec-t">Verification Center</div>
+  <div class="kyc done"><span class="st-ic">✓</span> Email address <button class="k-btn" disabled>Verified</button></div>
+  <div class="kyc" id="kycId"><span class="st-ic">2</span> Identity document <button class="k-btn" onclick="doKyc('kycId','Identity document')">Upload</button></div>
+  <div class="kyc" id="kycAddr"><span class="st-ic">3</span> Proof of address <button class="k-btn" onclick="doKyc('kycAddr','Proof of address')">Upload</button></div>
 </div>
 
-<div class="panel">
-  <h3>Referral Program</h3>
-  <div style="font-size:13px;color:#9aa4b2">Invite friends and earn a bonus on their first deposit.</div>
+<!-- SECURITY -->
+<div class="sec">
+  <div class="sec-t">Security</div>
+  <div class="item" onclick="openModal('pass')">
+    <div class="ic">🔑</div>
+    <div class="tx"><div class="t1">Change Password</div><div class="t2">Last changed: <span id="pwDate">—</span></div></div>
+    <span class="arrow">›</span>
+  </div>
+  <div class="item">
+    <div class="ic">🛡️</div>
+    <div class="tx"><div class="t1">Two-Factor Authentication</div><div class="t2">Extra security on sign-in</div></div>
+    <div class="toggle" id="tg2fa" onclick="toggleSet('tg2fa','pv_2fa', this)"></div>
+  </div>
+  <div class="item">
+    <div class="ic">🔔</div>
+    <div class="tx"><div class="t1">Login Alerts</div><div class="t2">Email me on new sign-ins</div></div>
+    <div class="toggle on" id="tgAlert" onclick="toggleSet('tgAlert','pv_alerts', this)"></div>
+  </div>
+</div>
+
+<!-- PREFERENCES -->
+<div class="sec">
+  <div class="sec-t">Preferences</div>
+  <div class="item">
+    <div class="ic">🌙</div>
+    <div class="tx"><div class="t1">Dark Theme</div><div class="t2">Toggle appearance</div></div>
+    <div class="toggle on" id="tgTheme" onclick="toggleTheme(this)"></div>
+  </div>
+  <div class="item">
+    <div class="ic">📈</div>
+    <div class="tx"><div class="t1">Price Alerts</div><div class="t2">Notify on big market moves</div></div>
+    <div class="toggle on" id="tgPrice" onclick="toggleSet('tgPrice','pv_price_alerts', this)"></div>
+  </div>
+</div>
+
+<!-- BANKING -->
+<div class="sec">
+  <div class="sec-t">Banking</div>
+  <div class="item" onclick="location.href='wallet.html?tab=deposit'">
+    <div class="ic">⬇</div><div class="tx"><div class="t1">Deposit Funds</div><div class="t2">Crypto & more</div></div><span class="arrow">›</span>
+  </div>
+  <div class="item" onclick="location.href='wallet.html?tab=withdraw'">
+    <div class="ic">⬆</div><div class="tx"><div class="t1">Withdraw Funds</div><div class="t2">Bank, Cash App, Zelle, PayPal…</div></div><span class="arrow">›</span>
+  </div>
+  <div class="item" onclick="location.href='transactions.html'">
+    <div class="ic">🧾</div><div class="tx"><div class="t1">Transaction History</div><div class="t2">All deposits, trades & withdrawals</div></div><span class="arrow">›</span>
+  </div>
+  <div class="item" onclick="location.href='portfolio.html'">
+    <div class="ic">💼</div><div class="tx"><div class="t1">Portfolio</div><div class="t2">Holdings & performance</div></div><span class="arrow">›</span>
+  </div>
+</div>
+
+<!-- REFERRAL -->
+<div class="sec">
+  <div class="sec-t">Refer & Earn</div>
+  <div class="item" style="cursor:default">
+    <div class="ic">🤝</div>
+    <div class="tx"><div class="t1">Referral Bonus</div><div class="t2">Earn on every friend's first deposit</div></div>
+    <span style="font-weight:800;color:#f59e0b" id="refBal">$0.00</span>
+  </div>
   <div class="ref-box" id="refLink"></div>
-  <button class="btn" style="background:#1c2532;color:#fff;margin:12px 0 0;width:100%" onclick="copyRef()">📋 Copy Referral Link</button>
+  <button class="btn btn-ghost" onclick="copyRef()">📋 Copy Referral Link</button>
 </div>
 
-<div class="panel">
-  <h3>Settings</h3>
-  <div class="row"><span class="k">Price alerts</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
-  <div class="row"><span class="k">Trade confirmations</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
-  <div class="row"><span class="k">Two-factor authentication</span><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
-  <div class="row"><span class="k">Dark theme</span><div class="toggle on"></div></div>
+<!-- SUPPORT -->
+<div class="sec">
+  <div class="sec-t">Support</div>
+  <div class="item" onclick="location.href='mailto:support@primevault.example'">
+    <div class="ic">✉️</div><div class="tx"><div class="t1">Contact Support</div><div class="t2">support@primevault.example</div></div><span class="arrow">›</span>
+  </div>
+  <div class="item" onclick="toast('Live chat is not available in the demo build.')">
+    <div class="ic">💬</div><div class="tx"><div class="t1">Live Chat</div><div class="t2">24/7 in-app assistance</div></div><span class="arrow">›</span>
+  </div>
+  <div class="item" onclick="toast('Help center coming soon.')">
+    <div class="ic">❓</div><div class="tx"><div class="t1">Help Center & FAQ</div><div class="t2">Guides and answers</div></div><span class="arrow">›</span>
+  </div>
 </div>
 
-<button class="btn btn-logout" onclick="logout()">Log Out</button>
+<button class="btn btn-logout" onclick="logout()">⏻&nbsp; Log Out</button>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modalOv" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div id="toast"></div>
 
 <div class="bottom-nav">
   <a href="dashboard.html"><span class="n-icon">🏠</span>Home</a>
@@ -88,13 +197,127 @@
 <script>
 const email = localStorage.getItem('pv_session');
 if(!email) location.href='auth.html';
-const acct = JSON.parse(localStorage.getItem('pv_acct_'+email));
-document.getElementById('pname').textContent = acct.name || 'Trader';
-document.getElementById('pemail').textContent = email;
-document.getElementById('pav').textContent = (acct.name||'P')[0].toUpperCase();
-document.getElementById('refLink').textContent = 'https://primevault.example/ref/' + btoa(email).replace(/=/g,'').slice(0,10);
+const KEY = 'pv_acct_'+email;
+let acct = JSON.parse(localStorage.getItem(KEY));
+if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
+const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const save = () => localStorage.setItem(KEY, JSON.stringify(acct));
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById('pname').textContent = acct.name || 'Trader';
+  document.getElementById('pemail').textContent = email;
+  document.getElementById('pav').textContent = (acct.name||'P')[0].toUpperCase();
+  document.getElementById('refBal').textContent = fmt(acct.referralBonus);
+  document.getElementById('refLink').textContent = 'https://primevault.example/ref/' + btoa(email).replace(/=/g,'').slice(0,10);
+  document.getElementById('msDep').textContent = '$' + Math.round(acct.totalDeposits).toLocaleString();
+  document.getElementById('msWd').textContent = '$' + Math.round(acct.totalWithdrawals).toLocaleString();
+  const trades = acct.transactions.filter(t=>t.type.startsWith('OPEN')||t.type.startsWith('CLOSE')).length;
+  document.getElementById('msTrades').textContent = trades;
+  document.getElementById('pwDate').textContent = localStorage.getItem('pv_pwdate_'+email) || 'never';
+  // restore KYC state
+  ['kycId','kycAddr'].forEach(id=>{
+    if(localStorage.getItem('pv_'+id+'_'+email)){
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.st-ic').textContent = '✓';
+      el.querySelector('.k-btn').textContent = 'Verified';
+      el.querySelector('.k-btn').disabled = true;
+    }
+  });
+}
+render();
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(t){
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+/* ---------- toggles (persisted) ---------- */
+function setToggle(el, val){ el.classList.toggle('on', val); }
+function toggleSet(id, key, el){
+  el.classList.toggle('on');
+  localStorage.setItem(key+'_'+email, el.classList.contains('on') ? '1':'0');
+  toast(el.classList.contains('on') ? 'Enabled' : 'Disabled');
+}
+['tg2fa|pv_2fa','tgAlert|pv_alerts','tgPrice|pv_price_alerts'].forEach(s=>{
+  const [id,key] = s.split('|');
+  setToggle(document.getElementById(id), localStorage.getItem(key+'_'+email)==='1' || (localStorage.getItem(key+'_'+email)===null && document.getElementById(id).classList.contains('on')));
+});
+
+/* ---------- theme ---------- */
+if(localStorage.getItem('pv_theme_'+email)==='light'){
+  document.body.classList.add('light');
+  document.getElementById('tgTheme').classList.remove('on');
+}
+function toggleTheme(el){
+  document.body.classList.toggle('light');
+  const light = document.body.classList.contains('light');
+  el.classList.toggle('on', !light);
+  localStorage.setItem('pv_theme_'+email, light?'light':'dark');
+}
+
+/* ---------- KYC uploads (simulated) ---------- */
+function doKyc(id, label){
+  toast('Uploading ' + label + '…');
+  setTimeout(()=>{
+    localStorage.setItem('pv_'+id+'_'+email, '1');
+    const el = document.getElementById(id);
+    el.classList.add('done');
+    el.querySelector('.st-ic').textContent = '✓';
+    el.querySelector('.k-btn').textContent = 'Verified';
+    el.querySelector('.k-btn').disabled = true;
+    toast(label + ' verified successfully');
+  }, 1800);
+}
+
+/* ---------- modals ---------- */
+function openModal(kind){
+  const box = document.getElementById('modalBox');
+  if(kind==='name'){
+    box.innerHTML = `<h3>Edit Profile</h3>
+      <input id="mName" placeholder="Full name" value="${acct.name||''}">
+      <div class="row">
+        <button style="background:var(--border);color:var(--text)" onclick="closeModal()">Cancel</button>
+        <button style="background:#2f7bff;color:#fff" onclick="saveName()">Save</button>
+      </div>`;
+  } else {
+    box.innerHTML = `<h3>Change Password</h3>
+      <input id="mOld" type="password" placeholder="Current password">
+      <input id="mNew" type="password" placeholder="New password (min 6 chars)">
+      <input id="mNew2" type="password" placeholder="Repeat new password">
+      <div class="row">
+        <button style="background:var(--border);color:var(--text)" onclick="closeModal()">Cancel</button>
+        <button style="background:#2f7bff;color:#fff" onclick="savePass()">Update</button>
+      </div>`;
+  }
+  document.getElementById('modalOv').classList.add('show');
+}
+function closeModal(){ document.getElementById('modalOv').classList.remove('show'); }
+function saveName(){
+  const v = document.getElementById('mName').value.trim();
+  if(!v) return toast('Name cannot be empty');
+  acct.name = v; save(); render(); closeModal(); toast('Profile updated');
+}
+function savePass(){
+  const oldP = document.getElementById('mOld').value, n1 = document.getElementById('mNew').value, n2 = document.getElementById('mNew2').value;
+  const users = JSON.parse(localStorage.getItem('pv_users')||'{}');
+  if(users[email].pass !== btoa(oldP)) return toast('Current password is incorrect');
+  if(n1.length < 6) return toast('New password must be 6+ characters');
+  if(n1 !== n2) return toast('Passwords do not match');
+  users[email].pass = btoa(n1);
+  localStorage.setItem('pv_users', JSON.stringify(users));
+  localStorage.setItem('pv_pwdate_'+email, new Date().toLocaleDateString());
+  closeModal(); render(); toast('Password changed successfully');
+}
+
+/* ---------- misc ---------- */
 function copyRef(){
-  navigator.clipboard.writeText(document.getElementById('refLink').textContent).then(()=>alert('Referral link copied.'));
+  navigator.clipboard.writeText(document.getElementById('refLink').textContent).then(()=>toast('Referral link copied'));
 }
 function logout(){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
 </script>
