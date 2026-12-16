@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — PRIMEVAULT Digital Capital</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:#0a0e14; color:#e6e9ef; display:flex; min-height:100vh; align-items:center; justify-content:center; padding:20px; }
+  .box { width:100%; max-width:400px; background:#111722; border:1px solid #1c2532; border-radius:18px; padding:36px 30px; }
+  .logo { text-align:center; font-size:22px; font-weight:800; margin-bottom:6px; }
+  .logo span { color:#2f7bff; }
+  .sub { text-align:center; color:#9aa4b2; font-size:13px; margin-bottom:24px; }
+  .tabs { display:flex; background:#0d1219; border-radius:10px; padding:4px; margin-bottom:24px; }
+  .tabs button { flex:1; padding:10px; border:none; background:transparent; color:#9aa4b2; font-weight:700; border-radius:8px; cursor:pointer; }
+  .tabs button.active { background:#2f7bff; color:#fff; }
+  label { display:block; font-size:13px; color:#9aa4b2; margin:14px 0 6px; }
+  input { width:100%; padding:13px 14px; background:#0d1219; border:1px solid #1c2532; border-radius:10px; color:#fff; font-size:14px; outline:none; }
+  input:focus { border-color:#2f7bff; }
+  .btn { width:100%; padding:13px; margin-top:22px; background:#2f7bff; color:#fff; border:none; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; }
+  .btn:hover { background:#1f63d8; }
+  .msg { margin-top:14px; font-size:13px; text-align:center; min-height:18px; }
+  .err { color:#ef4444; } .ok { color:#22c55e; }
+  .demo-note { margin-top:20px; font-size:12px; color:#66707e; text-align:center; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">PRIME<span>VAULT</span></div>
+  <div class="sub">Digital Capital — Forex & Crypto</div>
+  <div class="tabs">
+    <button id="tabLogin" class="active" onclick="switchTab('login')">Sign In</button>
+    <button id="tabReg" onclick="switchTab('register')">Create Account</button>
+  </div>
+  <div id="nameWrap" style="display:none">
+    <label>Full Name</label><input id="name" placeholder="John Doe">
+  </div>
+  <label>Email</label><input id="email" type="email" placeholder="you@example.com">
+  <label>Password</label><input id="pass" type="password" placeholder="••••••••">
+  <button class="btn" onclick="submitAuth()">Sign In</button>
+  <div class="msg" id="msg"></div>
+  <div class="demo-note">Simulated trading environment — no real funds.<br>Accounts &amp; data are stored locally in your browser only.</div>
+</div>
+<script>
+let mode = 'login';
+function switchTab(m){
+  mode = m;
+  document.getElementById('tabLogin').classList.toggle('active', m==='login');
+  document.getElementById('tabReg').classList.toggle('active', m==='register');
+  document.getElementById('nameWrap').style.display = m==='register' ? 'block' : 'none';
+  document.querySelector('.btn').textContent = m==='register' ? 'Create Account' : 'Sign In';
+  msg('');
+}
+function msg(t, cls=''){ const m=document.getElementById('msg'); m.textContent=t; m.className='msg '+cls; }
+function seedAccount(email){
+  return {
+    email, name: document.getElementById('name').value || 'Demo Trader',
+    balance: 340.00,
+    totalDeposits: 340.00,
+    totalProfit: 0.00,
+    referralBonus: 0, totalWithdrawals: 0,
+    positions: [], transactions: [
+      {type:'DEPOSIT', asset:'USD', amount:340.00, status:'COMPLETED', date:Date.now()-86400000*3},
+    ]
+  };
+}
+function submitAuth(){
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const pass = document.getElementById('pass').value;
+  if(!email || !pass) return msg('Please fill in all fields.', 'err');
+  let users = JSON.parse(localStorage.getItem('pv_users')||'{}');
+  if(mode === 'register'){
+    if(users[email]) return msg('Account already exists. Please sign in.', 'err');
+    users[email] = { pass: btoa(pass) };
+    localStorage.setItem('pv_users', JSON.stringify(users));
+    localStorage.setItem('pv_acct_'+email, JSON.stringify(seedAccount(email)));
+  } else {
+    if(!users[email] || users[email].pass !== btoa(pass)) return msg('Invalid email or password.', 'err');
+    if(!localStorage.getItem('pv_acct_'+email)) localStorage.setItem('pv_acct_'+email, JSON.stringify(seedAccount(email)));
+  }
+  localStorage.setItem('pv_session', email);
+  msg('Success! Redirecting…', 'ok');
+  setTimeout(()=>location.href='dashboard.html', 600);
+}
+if(localStorage.getItem('pv_session')) location.href='dashboard.html';
+</script>
+</body>
+</html>
