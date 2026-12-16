@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — PRIMEVAULT Digital Capital</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:#0a0e14; color:#e6e9ef; max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:16px 18px; }
+  .topbar h2 { font-size:17px; }
+  .topbar .back { background:none; border:none; color:#e6e9ef; font-size:22px; cursor:pointer; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:4px 16px 16px; }
+  .stat { background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px 16px; }
+  .stat .s-lbl { font-size:11px; color:#66707e; letter-spacing:.5px; }
+  .stat .s-val { font-size:19px; font-weight:800; margin-top:4px; }
+  .section-t { margin:18px 16px 10px; font-size:13px; color:#9aa4b2; letter-spacing:.5px; }
+  .card { margin:0 16px 10px; background:#111722; border:1px solid #1c2532; border-radius:14px; padding:14px 16px; }
+  .card .top { display:flex; justify-content:space-between; font-size:14px; }
+  .card .meta { font-size:12px; color:#66707e; margin-top:6px; }
+  .tag { font-size:10px; padding:2px 8px; border-radius:5px; font-weight:700; }
+  .tag.long { background:rgba(34,197,94,.15); color:#22c55e; }
+  .tag.short { background:rgba(239,68,68,.15); color:#ef4444; }
+  .up { color:#22c55e; } .down { color:#ef4444; }
+  .empty { text-align:center; color:#4a5563; font-size:13px; padding:14px; }
+  .bar-wrap { margin:6px 16px 0; background:#111722; border:1px solid #1c2532; border-radius:14px; padding:16px; }
+  .bar-lbl { display:flex; justify-content:space-between; font-size:12px; color:#9aa4b2; margin-bottom:6px; }
+  .bar { height:8px; background:#0d1219; border-radius:6px; overflow:hidden; }
+  .bar > div { height:100%; background:#2f7bff; }
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
+  .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
+  .bottom-nav a.active { color:#2f7bff; }
+  .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
+  footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back" onclick="location.href='dashboard.html'">‹</button>
+  <h2>Portfolio</h2>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="s-lbl">EQUITY</div><div class="s-val" id="vEq">$0.00</div></div>
+  <div class="stat"><div class="s-lbl">AVAILABLE</div><div class="s-val" id="vBal">$0.00</div></div>
+  <div class="stat"><div class="s-lbl">TOTAL PROFIT</div><div class="s-val" id="vPnl">$0.00</div></div>
+  <div class="stat"><div class="s-lbl">IN POSITIONS</div><div class="s-val" id="vMargin">$0.00</div></div>
+</div>
+
+<div class="section-t">MARKET EXPOSURE</div>
+<div class="bar-wrap" id="exposure"><div class="empty">No open exposure</div></div>
+
+<div class="section-t" id="positions">OPEN POSITIONS</div>
+<div id="posList"><div class="empty">No open positions</div></div>
+
+<div class="section-t">RECENT ACTIVITY</div>
+<div id="recentList"><div class="empty">No activity yet</div></div>
+
+<div class="bottom-nav">
+  <a href="dashboard.html"><span class="n-icon">🏠</span>Home</a>
+  <a href="trade.html"><span class="n-icon">📊</span>Trade</a>
+  <a href="portfolio.html" class="active"><span class="n-icon">💼</span>Portfolio</a>
+  <a href="portfolio.html#positions"><span class="n-icon">📍</span>Positions</a>
+  <a href="profile.html"><span class="n-icon">👤</span>Account</a>
+</div>
+
+<footer>Simulated trading environment — no real funds.</footer>
+
+<script>
+const email = localStorage.getItem('pv_session');
+if(!email) location.href='auth.html';
+const KEY = 'pv_acct_'+email;
+let acct = JSON.parse(localStorage.getItem(KEY));
+if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
+
+let prices = JSON.parse(localStorage.getItem('pv_prices')||'[]');
+const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function pnlOf(p){
+  const a = prices.find(x=>x.sym===p.sym);
+  const price = a ? a.p : p.entry;
+  return (price - p.entry)/p.entry * p.margin * p.lev * (p.dir==='LONG'?1:-1);
+}
+function render(){
+  const margin = acct.positions.reduce((s,p)=>s+p.margin,0);
+  const upnl = acct.positions.reduce((s,p)=>s+pnlOf(p),0);
+  const eq = acct.balance + margin + upnl;
+  document.getElementById('vEq').textContent = fmt(eq);
+  document.getElementById('vBal').textContent = fmt(acct.balance);
+  document.getElementById('vPnl').textContent = (acct.totalProfit+upnl>=0?'+':'') + fmt(acct.totalProfit+upnl);
+  document.getElementById('vPnl').className = 's-val ' + (acct.totalProfit+upnl>=0?'up':'down');
+  document.getElementById('vMargin').textContent = fmt(margin);
+
+  // exposure
+  const ex = document.getElementById('exposure');
+  if(acct.positions.length){
+    const total = margin || 1;
+    ex.innerHTML = acct.positions.map(p=>{
+      const pct = Math.round(p.margin/total*100);
+      return `<div class="bar-lbl"><span>${p.sym} <b class="${p.dir==='LONG'?'up':'down'}">(${p.dir==='LONG'?'+':'−'})</b></span><span>${pct}%</span></div>
+              <div class="bar"><div style="width:${pct}%"></div></div>`;
+    }).join('');
+  }
+
+  // positions
+  document.getElementById('posList').innerHTML = acct.positions.length
+    ? acct.positions.map(p=>{
+        const pnl = pnlOf(p);
+        return `<div class="card">
+          <div class="top"><b>${p.sym}</b><span class="tag ${p.dir==='LONG'?'long':'short'}">${p.dir} ${p.lev}x</span></div>
+          <div class="meta">Entry $${p.entry.toLocaleString()} · Margin ${fmt(p.margin)} · Unrealized P/L:
+            <b class="${pnl>=0?'up':'down'}">${pnl>=0?'+':''}${fmt(pnl)}</b></div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">No open positions</div>';
+
+  // recent activity
+  document.getElementById('recentList').innerHTML = acct.transactions.length
+    ? acct.transactions.slice(0,5).map(t=>`
+        <div class="card">
+          <div class="top"><b>${t.type}</b><span class="${t.amount>=0?'up':'down'}">${fmt(t.amount)}</span></div>
+          <div class="meta">${t.asset} · ${t.status} · ${new Date(t.date).toLocaleString()}</div>
+        </div>`).join('')
+    : '<div class="empty">No activity yet</div>';
+}
+setInterval(()=>{ prices = JSON.parse(localStorage.getItem('pv_prices')||'[]'); render(); }, 2500);
+render();
+</script>
+</body>
+</html>
