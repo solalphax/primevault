@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade — PRIMEVAULT Digital Capital</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:#0a0e14; color:#e6e9ef; max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:16px 18px; }
+  .topbar h2 { font-size:17px; }
+  .topbar .back { background:none; border:none; color:#e6e9ef; font-size:22px; cursor:pointer; }
+  select { background:#111722; color:#fff; border:1px solid #1c2532; border-radius:10px; padding:10px 12px; font-size:14px; outline:none; }
+  .price-head { padding:0 18px 12px; }
+  .price-head .sym { font-size:13px; color:#9aa4b2; }
+  .price-head .price { font-size:30px; font-weight:800; }
+  .up { color:#22c55e; } .down { color:#ef4444; }
+  .chart-card { margin:0 16px 14px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:14px; }
+  canvas { width:100%; height:180px; display:block; }
+  .panel { margin:0 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; }
+  .panel label { display:block; font-size:12px; color:#9aa4b2; margin:12px 0 6px; }
+  .panel input, .panel select { width:100%; background:#0d1219; border:1px solid #1c2532; border-radius:10px; padding:12px; color:#fff; font-size:14px; outline:none; }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  .lev-btns { display:flex; gap:8px; }
+  .lev-btns button { flex:1; padding:10px 0; background:#0d1219; border:1px solid #1c2532; color:#9aa4b2; border-radius:10px; font-weight:700; cursor:pointer; }
+  .lev-btns button.active { background:#2f7bff; color:#fff; border-color:#2f7bff; }
+  .buy-sell { display:flex; gap:12px; margin-top:18px; }
+  .buy-sell button { flex:1; padding:14px; border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; }
+  .btn-buy { background:#22c55e; color:#fff; }
+  .btn-sell { background:#ef4444; color:#fff; }
+  .msg { font-size:13px; text-align:center; min-height:18px; margin-top:12px; }
+  .err { color:#ef4444; } .ok { color:#22c55e; }
+  .pos-title { margin:22px 16px 10px; font-size:14px; color:#9aa4b2; letter-spacing:.5px; }
+  .pos { margin:0 16px 10px; background:#111722; border:1px solid #1c2532; border-radius:14px; padding:14px 16px; }
+  .pos .top { display:flex; justify-content:space-between; font-size:14px; }
+  .tag { font-size:10px; padding:2px 8px; border-radius:5px; font-weight:700; }
+  .tag.long { background:rgba(34,197,94,.15); color:#22c55e; }
+  .tag.short { background:rgba(239,68,68,.15); color:#ef4444; }
+  .pos .meta { font-size:12px; color:#66707e; margin-top:6px; }
+  .pos .bot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  .pnl { font-weight:800; }
+  .close-btn { background:#1c2532; border:none; color:#e6e9ef; padding:8px 16px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; }
+  .empty { text-align:center; color:#4a5563; font-size:13px; padding:16px; }
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
+  .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
+  .bottom-nav a.active { color:#2f7bff; }
+  .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
+  footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back" onclick="location.href='dashboard.html'">‹</button>
+  <h2>Trade</h2>
+  <select id="assetSel" onchange="changeAsset()"></select>
+</div>
+
+<div class="price-head">
+  <div class="sym" id="symLbl">BTC/USD · Crypto</div>
+  <div class="price" id="priceLbl">$0.00</div>
+</div>
+
+<div class="chart-card"><canvas id="chart" width="440" height="180"></canvas></div>
+
+<div class="panel">
+  <label>Amount (USD margin)</label>
+  <input id="amt" type="number" min="1" placeholder="e.g. 100">
+  <label>Leverage</label>
+  <div class="lev-btns" id="levBtns">
+    <button onclick="setLev(1,this)">1x</button>
+    <button class="active" onclick="setLev(5,this)">5x</button>
+    <button onclick="setLev(10,this)">10x</button>
+    <button onclick="setLev(25,this)">25x</button>
+  </div>
+  <label>Trade Authorization Code (optional)</label>
+  <input id="code" placeholder="6-digit code">
+  <div class="buy-sell">
+    <button class="btn-buy" onclick="openPos('LONG')">BUY / LONG</button>
+    <button class="btn-sell" onclick="openPos('SHORT')">SELL / SHORT</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="pos-title" id="posTitle">OPEN POSITIONS</div>
+<div id="posList"></div>
+
+<div class="bottom-nav">
+  <a href="dashboard.html"><span class="n-icon">🏠</span>Home</a>
+  <a href="trade.html" class="active"><span class="n-icon">📊</span>Trade</a>
+  <a href="portfolio.html"><span class="n-icon">💼</span>Portfolio</a>
+  <a href="portfolio.html#positions"><span class="n-icon">📍</span>Positions</a>
+  <a href="profile.html"><span class="n-icon">👤</span>Account</a>
+</div>
+
+<footer>Simulated trading environment — no real funds.</footer>
+
+<script>
+const ASSETS = [
+  {sym:'BTC/USD', type:'Crypto', p:97400},{sym:'ETH/USD', type:'Crypto', p:3680},
+  {sym:'SOL/USD', type:'Crypto', p:218},{sym:'BNB/USD', type:'Crypto', p:695},
+  {sym:'ADA/USD', type:'Crypto', p:1.05},{sym:'XRP/USD', type:'Crypto', p:2.35},
+  {sym:'EUR/USD', type:'Forex', p:1.0860},{sym:'GBP/USD', type:'Forex', p:1.2690},
+  {sym:'USD/JPY', type:'Forex', p:154.20},{sym:'AUD/USD', type:'Forex', p:0.6510},
+  {sym:'XAU/USD', type:'Commodity', p:2640},
+];
+const email = localStorage.getItem('pv_session');
+if(!email) location.href='auth.html';
+const AKEY = 'pv_acct_' + email;
+let acct = JSON.parse(localStorage.getItem(AKEY));
+if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
+
+let prices = JSON.parse(localStorage.getItem('pv_prices')||'null')
+  || ASSETS.map(a=>({...a, chg:0}));
+const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+let cur = prices[0].sym, lev = 5;
+
+const sel = document.getElementById('assetSel');
+sel.innerHTML = prices.map(a=>`<option>${a.sym}</option>`).join('');
+
+function getHist(sym){
+  let h = JSON.parse(localStorage.getItem('pv_hist_'+sym)||'null');
+  if(!h){ const p = prices.find(a=>a.sym===sym).p; h = Array.from({length:60},()=>p*(1+(Math.random()-0.5)*0.01)); }
+  return h;
+}
+function saveHist(sym,h){ localStorage.setItem('pv_hist_'+sym, JSON.stringify(h.slice(-120))); }
+
+function changeAsset(){ cur = sel.value; draw(); renderPrice(); }
+function setLev(l, btn){ lev = l; document.querySelectorAll('#levBtns button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function msg(t, cls=''){ const m=document.getElementById('msg'); m.textContent=t; m.className='msg '+cls; }
+function save(){ localStorage.setItem(AKEY, JSON.stringify(acct)); }
+
+function tick(){
+  prices.forEach(a=>{
+    const d=(Math.random()-0.5)*0.004;
+    a.p=+(a.p*(1+d)).toFixed(a.p<10?4:2);
+    a.chg=+( (a.chg||0)+(Math.random()-0.5)*0.15 ).toFixed(2);
+    const h=getHist(a.sym); h.push(a.p); saveHist(a.sym,h);
+  });
+  localStorage.setItem('pv_prices', JSON.stringify(prices));
+  renderPrice(); draw(); renderPositions();
+}
+
+function renderPrice(){
+  const a = prices.find(x=>x.sym===cur);
+  document.getElementById('symLbl').textContent = a.sym+' · '+a.type;
+  const el = document.getElementById('priceLbl');
+  el.textContent = '$'+a.p.toLocaleString();
+  el.className = 'price ' + (a.chg>=0?'up':'down');
+}
+
+function draw(){
+  const h = getHist(cur);
+  const c = document.getElementById('chart'), ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const min = Math.min(...h), max = Math.max(...h), rng = (max-min)||1;
+  const upTrend = h[h.length-1] >= h[0];
+  ctx.strokeStyle = upTrend ? '#22c55e' : '#ef4444';
+  ctx.lineWidth = 2; ctx.beginPath();
+  h.forEach((v,i)=>{
+    const x = i/(h.length-1)*c.width;
+    const y = c.height - ((v-min)/rng)*(c.height-20) - 10;
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  });
+  ctx.stroke();
+  ctx.strokeStyle='#1c2532'; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(0,c.height*i/4); ctx.lineTo(c.width,c.height*i/4); ctx.stroke(); }
+}
+
+function pnlOf(p){
+  const price = prices.find(a=>a.sym===p.sym).p;
+  return (price - p.entry)/p.entry * p.margin * p.lev * (p.dir==='LONG'?1:-1);
+}
+
+function openPos(dir){
+  const a = prices.find(x=>x.sym===cur);
+  const amt = parseFloat(document.getElementById('amt').value);
+  const code = document.getElementById('code').value.trim();
+  if(!amt || amt<=0) return msg('Enter a valid amount.', 'err');
+  if(amt > acct.balance) return msg('Insufficient balance.', 'err');
+  if(code && code.length < 6) return msg('Trade code must be 6 characters.', 'err');
+  acct.balance -= amt;
+  acct.positions.push({ id:Date.now(), sym:a.sym, dir, entry:a.p, margin:amt, lev, time:Date.now() });
+  acct.transactions.unshift({type:'OPEN '+dir, asset:a.sym, amount:amt, status:'EXECUTED', date:Date.now()});
+  save();
+  msg(dir+' position opened on '+a.sym+' ('+lev+'x).', 'ok');
+  document.getElementById('amt').value='';
+  renderPositions();
+}
+
+function closePos(id){
+  const i = acct.positions.findIndex(p=>p.id===id);
+  if(i<0) return;
+  const p = acct.positions[i];
+  const pnl = pnlOf(p);
+  acct.balance += p.margin + pnl;
+  acct.totalProfit += pnl;
+  acct.transactions.unshift({type:'CLOSE '+p.dir, asset:p.sym, amount:+(p.margin+pnl).toFixed(2), status: pnl>=0?'PROFIT':'LOSS', date:Date.now()});
+  acct.positions.splice(i,1);
+  save();
+  msg('Position closed. P/L: '+fmt(pnl), pnl>=0?'ok':'err');
+  renderPositions();
+}
+
+function renderPositions(){
+  const list = document.getElementById('posList');
+  document.getElementById('posTitle').textContent = 'OPEN POSITIONS ('+acct.positions.length+')';
+  if(!acct.positions.length){ list.innerHTML = '<div class="empty">No open positions</div>'; return; }
+  list.innerHTML = acct.positions.map(p=>{
+    const pnl = pnlOf(p), price = prices.find(a=>a.sym===p.sym).p;
+    return `<div class="pos">
+      <div class="top"><b>${p.sym}</b><span class="tag ${p.dir==='LONG'?'long':'short'}">${p.dir} ${p.lev}x</span></div>
+      <div class="meta">Entry $${p.entry.toLocaleString()} · Mark $${price.toLocaleString()} · Margin ${fmt(p.margin)}</div>
+      <div class="bot"><span class="pnl ${pnl>=0?'up':'down'}">${pnl>=0?'+':''}${fmt(pnl)}</span>
+      <button class="close-btn" onclick="closePos(${p.id})">CLOSE</button></div>
+    </div>`;
+  }).join('');
+}
+
+setInterval(tick, 2000);
+renderPrice(); draw(); renderPositions();
+</script>
+</body>
+</html>
