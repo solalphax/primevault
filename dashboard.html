@@ -11,7 +11,6 @@
   .icon-btn { background:none; border:none; color:#e6e9ef; font-size:20px; cursor:pointer; position:relative; }
   .dot { position:absolute; top:0; right:0; width:8px; height:8px; background:#ef4444; border-radius:50%; }
   .avatar { width:38px; height:38px; border-radius:50%; background:#2f7bff; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; cursor:pointer; }
-  /* SIDE MENU */
   .overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); opacity:0; pointer-events:none; transition:.25s; z-index:90; }
   .overlay.open { opacity:1; pointer-events:auto; }
   .side-menu { position:fixed; top:0; left:-300px; width:280px; height:100%; background:#0d1219; border-right:1px solid #1c2532; transition:left .28s ease; z-index:95; display:flex; flex-direction:column; }
@@ -29,16 +28,13 @@
   .sm-links .l-ic { width:22px; text-align:center; }
   .sm-foot { padding:16px 20px; border-top:1px solid #1c2532; }
   .sm-logout { display:flex; align-items:center; gap:14px; color:#ef4444; font-size:14px; cursor:pointer; }
-  /* GREETING */
   .greet { padding:2px 18px 14px; }
   .greet .hi { font-size:19px; font-weight:800; }
   .greet .sub { font-size:12px; color:#9aa4b2; margin-top:3px; }
-  /* TICKER */
   .tick-strip { overflow:hidden; border-block:1px solid #1c2532; background:#0d1219; padding:9px 0; margin-bottom:16px; }
   .tick-inner { display:flex; gap:30px; white-space:nowrap; animation:scroll 26s linear infinite; font-size:12px; }
   @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
   .up{color:#22c55e} .down{color:#ef4444}
-  /* HERO CARD (no balance figure) */
   .balance-card { margin:0 16px 16px; background:linear-gradient(135deg,#1a5cff,#2f7bff); border-radius:16px; padding:22px 20px; position:relative; overflow:hidden; }
   .balance-card::after { content:'💳'; position:absolute; right:-12px; bottom:-18px; font-size:90px; opacity:.12; }
   .balance-card .lbl { font-size:11px; opacity:.85; letter-spacing:1px; }
@@ -47,19 +43,16 @@
   .bal-actions a { flex:1; text-decoration:none; }
   .bal-btn { display:flex; align-items:center; justify-content:center; gap:6px; padding:12px 0; border-radius:12px; font-weight:700; font-size:13px; background:rgba(255,255,255,.14); color:#fff; }
   .bal-btn.solid { background:#fff; color:#1a5cff; }
-  /* SNAPSHOT */
   .snap { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px 16px; }
   .snap .cell { background:#111722; border:1px solid #1c2532; border-radius:14px; padding:14px 16px; }
   .snap .k { font-size:11px; color:#66707e; letter-spacing:.5px; }
   .snap .v { font-size:17px; font-weight:800; margin-top:4px; }
-  /* ORDER CARD */
   .order-card { margin:0 16px 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; display:flex; align-items:center; gap:14px; cursor:pointer; }
   .order-icon { width:44px; height:44px; border-radius:12px; background:#16233a; display:flex; align-items:center; justify-content:center; font-size:20px; }
   .order-card h3 { font-size:15px; display:flex; align-items:center; gap:8px; }
   .code-tag { font-size:10px; background:#1c2532; color:#9aa4b2; padding:2px 8px; border-radius:5px; font-weight:600; }
   .order-card p { font-size:12px; color:#9aa4b2; margin-top:4px; }
   .chev { margin-left:auto; color:#66707e; font-size:20px; }
-  /* STATS */
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px 16px; }
   .stat { background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px 16px; }
   .stat .s-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; margin-bottom:14px; }
@@ -71,7 +64,6 @@
   .ig-red  { background:rgba(239,68,68,.12); color:#ef4444; }
   .trade-now { display:block; margin:0 16px 16px; text-align:center; background:#2f7bff; color:#fff; padding:16px; border-radius:14px; font-weight:800; text-decoration:none; font-size:15px; }
   .wallet-card { margin:0 16px 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; display:flex; align-items:center; gap:14px; cursor:pointer; }
-  /* ACTIVITY */
   .sec-head { display:flex; justify-content:space-between; align-items:center; margin:4px 18px 10px; }
   .sec-head h3 { font-size:13px; color:#9aa4b2; letter-spacing:.5px; font-weight:700; }
   .sec-head a { font-size:12px; color:#2f7bff; text-decoration:none; }
@@ -206,13 +198,14 @@
 <script>
 /* ============================================================
    ★★★  EDIT YOUR FIGURES HERE  ★★★
-   Change the numbers below, save, then reload the page once —
-   the values are applied to your account automatically.
+   All starting figures are $0.00. Edit any number, save, then
+   reload the page once — applied automatically. If you edit
+   again later, bump the version in cfgKey below (v2 → v3…).
    ============================================================ */
 const CONFIG = {
-  TOTAL_DEPOSITS: 340.00,   // ← shown in the TOTAL DEPOSITS box
-  TOTAL_PROFIT:   0.00,     // ← shown in the TOTAL PROFIT box (edit this)
-  REFERRAL_BONUS: 0.00,     // ← shown in the REFERRAL BONUS box
+  TOTAL_DEPOSITS: 0.00,     // ← TOTAL DEPOSITS box
+  TOTAL_PROFIT:   0.00,     // ← TOTAL PROFIT box
+  REFERRAL_BONUS: 0.00,     // ← REFERRAL BONUS box
   PROFIT_TICK_MIN: 0.02,    // simulator: smallest auto-profit added every 4s
   PROFIT_TICK_MAX: 0.09,    // simulator: largest auto-profit added every 4s
 };
@@ -223,7 +216,7 @@ const KEY = 'pv_acct_' + email;
 let acct = JSON.parse(localStorage.getItem(KEY));
 if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
 
-const cfgKey = 'pv_cfg_applied_' + email;
+const cfgKey = 'pv_cfg_applied_v2_' + email;   // ← bump v2 to v3, v4… if you edit CONFIG again
 if(!localStorage.getItem(cfgKey)){
   acct.totalDeposits = CONFIG.TOTAL_DEPOSITS;
   acct.totalProfit   = CONFIG.TOTAL_PROFIT;
@@ -286,7 +279,6 @@ function render(){
   }).join('') : '<div class="tx"><div class="t-sub">No activity yet</div></div>';
 }
 
-/* Live engine: stale deposits + profit accrual + auto history logging */
 let tickCount = 0, profitBuffer = 0;
 setInterval(()=>{
   let changed = false;
