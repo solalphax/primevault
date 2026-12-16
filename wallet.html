@@ -23,10 +23,15 @@
   .addr-box .net { display:inline-block; font-size:10px; background:rgba(245,158,11,.15); color:#f59e0b; padding:2px 8px; border-radius:5px; font-weight:700; margin-bottom:8px; }
   .copy-btn { margin-top:10px; width:100%; padding:11px; background:#1c2532; border:none; color:#e6e9ef; border-radius:10px; font-weight:700; cursor:pointer; }
   .submit { width:100%; padding:14px; margin-top:18px; background:#2f7bff; color:#fff; border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; }
+  .submit-wd { background:#ef4444; }
   .note { font-size:11px; color:#66707e; margin-top:12px; line-height:1.6; }
   .msg { font-size:13px; text-align:center; min-height:18px; margin-top:12px; }
   .err { color:#ef4444; } .ok { color:#22c55e; }
-  .pending-note { margin:0 16px; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.3); color:#f59e0b; border-radius:12px; padding:12px 14px; font-size:12px; margin-bottom:14px; display:none; }
+  .method-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .method { background:#0d1219; border:1px solid #1c2532; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer; font-size:12px; font-weight:700; color:#9aa4b2; }
+  .method .m-ic { font-size:22px; display:block; margin-bottom:6px; }
+  .method.active { border-color:#2f7bff; color:#fff; background:rgba(47,123,255,.08); }
+  #wdFields { margin-top:6px; }
   .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
   .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
   .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
@@ -41,11 +46,9 @@
 </div>
 
 <div class="bal-strip">
-  <div class="lbl">AVAILABLE BALANCE</div>
+  <div class="lbl">TOTAL BALANCE</div>
   <div class="amt" id="balAmt">$0.00</div>
 </div>
-
-<div class="pending-note" id="pendingNote">⏳ Transaction processing… balance updates automatically.</div>
 
 <div class="tabs">
   <button id="tabDep" class="active" onclick="switchTab('deposit')">Deposit</button>
@@ -63,20 +66,19 @@
   <input id="depAmt" type="number" min="1" placeholder="e.g. 500">
   <button class="submit" onclick="doDeposit()">Confirm Deposit</button>
   <div class="msg" id="depMsg"></div>
-  <div class="note">Simulated deposit flow — send nothing to this address. In this demo, confirming credits your balance after a short confirmation delay. A real deployment would connect a payment processor or custodial wallet here.</div>
+  <div class="note">Simulated deposit flow — send nothing to this address. Confirming redirects you to a live status page while the deposit credits. A real deployment would connect a payment processor or custodial wallet here.</div>
 </div>
 
 <!-- WITHDRAW -->
 <div class="panel" id="wdPanel" style="display:none">
   <label>Amount (USD)</label>
   <input id="wdAmt" type="number" min="1" placeholder="e.g. 100">
-  <label>Destination Address</label>
-  <input id="wdAddr" placeholder="Your external wallet address">
-  <label>Asset Network</label>
-  <select id="wdAsset"></select>
-  <button class="submit" style="background:#ef4444" onclick="doWithdraw()">Request Withdrawal</button>
+  <label>Withdrawal Method</label>
+  <div class="method-grid" id="methodGrid"></div>
+  <div id="wdFields"></div>
+  <button class="submit submit-wd" onclick="doWithdraw()">Request Withdrawal</button>
   <div class="msg" id="wdMsg"></div>
-  <div class="note">Withdrawal requests are processed after a short security review in this simulation. A 1% processing fee applies.</div>
+  <div class="note" id="wdNote"></div>
 </div>
 
 <div class="bottom-nav">
@@ -90,7 +92,7 @@
 <footer>Simulated trading environment — no real funds.</footer>
 
 <script>
-// PLACEHOLDER addresses only — never put real wallet addresses here.
+/* PLACEHOLDER addresses only — never put real wallet addresses here. */
 const ADDRS = {
   'Bitcoin (BTC)':  'tb1qPLACEHOLDERDEMO00000000000000000000000',
   'Ethereum (ETH)': '0xDEMO00000000000000000000000000000000dead',
@@ -101,6 +103,28 @@ const ADDRS = {
   'Avalanche (AVAX)':'0xDEMO00000000000000000000000000000000avax',
 };
 
+/* Withdrawal methods — fields render dynamically per method */
+const WD_METHODS = {
+  'Bank Transfer': { icon:'🏦', eta:'1–3 business days', fee:'1%',
+    fields:[['Bank Name','text','e.g. Chase Bank'],['Account Holder','text','Full name on account'],['Account Number','text',''],['Routing Number','text','9 digits']] },
+  'Cash App':      { icon:'💵', eta:'Instant – 30 min', fee:'1%',
+    fields:[['$Cashtag','text','$johndoe']] },
+  'Zelle':         { icon:'⚡', eta:'Instant – 30 min', fee:'1%',
+    fields:[['Zelle Email or Phone','text','']] },
+  'PayPal':        { icon:'🅿️', eta:'Instant – 1 hour', fee:'1%',
+    fields:[['PayPal Email','email','']] },
+  'Chime':         { icon:'💳', eta:'Instant – 30 min', fee:'1%',
+    fields:[['Chime $cashtag or Email','text','']] },
+  'Venmo':         { icon:'💜', eta:'Instant – 30 min', fee:'1%',
+    fields:[['Venmo @username','text','@johndoe']] },
+  'Bitcoin (BTC)': { icon:'₿', eta:'~30 min (network)', fee:'1%',
+    fields:[['BTC Address','text','bc1q…']] },
+  'Ethereum (ETH)':{ icon:'Ξ', eta:'~5 min (network)', fee:'1%',
+    fields:[['ETH Address','text','0x…']] },
+  'USDT (TRC-20)': { icon:'₮', eta:'~2 min (network)', fee:'1%',
+    fields:[['USDT TRC-20 Address','text','T…']] },
+};
+
 const email = localStorage.getItem('pv_session');
 if(!email) location.href='auth.html';
 const KEY = 'pv_acct_'+email;
@@ -108,53 +132,81 @@ let acct = JSON.parse(localStorage.getItem(KEY));
 if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
 
 const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-function save(){ localStorage.setItem(KEY, JSON.stringify(acct)); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(acct));
+const totalBalance = () => acct.totalDeposits + acct.totalProfit + acct.referralBonus - acct.totalWithdrawals;
+
+// stale deposit sweep
+let swept = false;
+acct.transactions.forEach(t=>{
+  if(t.type==='DEPOSIT' && t.status==='PENDING' && Date.now()-t.date > 30000){
+    t.status='COMPLETED'; acct.totalDeposits+=t.amount; acct.balance+=t.amount; swept=true;
+  }
+});
+if(swept) save();
 
 const opts = Object.keys(ADDRS).map(k=>`<option>${k}</option>`).join('');
 document.getElementById('depAsset').innerHTML = opts;
-document.getElementById('wdAsset').innerHTML = opts;
+
+let curMethod = 'Bank Transfer';
+
+// build method grid
+document.getElementById('methodGrid').innerHTML = Object.keys(WD_METHODS).map(m=>
+  `<div class="method ${m===curMethod?'active':''}" data-m="${m}" onclick="pickMethod('${m}')"><span class="m-ic">${WD_METHODS[m].icon}</span>${m}</div>`).join('');
+
+function pickMethod(m){
+  curMethod = m;
+  document.querySelectorAll('.method').forEach(el=>el.classList.toggle('active', el.dataset.m===m));
+  const def = WD_METHODS[m];
+  document.getElementById('wdFields').innerHTML = def.fields.map((f,i)=>
+    `<label>${f[0]}</label><input id="wf${i}" type="${f[1]}" placeholder="${f[2]||''}">`).join('');
+  document.getElementById('wdNote').textContent = `Payout via ${m}: ${def.eta}. Processing fee: ${def.fee}. Withdrawals are logged to your transaction history automatically.`;
+}
+pickMethod(curMethod);
 
 function showAddr(){ document.getElementById('addr').textContent = ADDRS[document.getElementById('depAsset').value]; }
-function copyAddr(){
-  navigator.clipboard.writeText(document.getElementById('addr').textContent).then(()=>alert('Address copied.'));
-}
+function copyAddr(){ navigator.clipboard.writeText(document.getElementById('addr').textContent).then(()=>alert('Address copied.')); }
 function switchTab(t){
   document.getElementById('tabDep').classList.toggle('active', t==='deposit');
   document.getElementById('tabWd').classList.toggle('active', t==='withdraw');
   document.getElementById('depPanel').style.display = t==='deposit' ? 'block':'none';
   document.getElementById('wdPanel').style.display  = t==='withdraw' ? 'block':'none';
 }
-function render(){ document.getElementById('balAmt').textContent = fmt(acct.balance); }
+function render(){ document.getElementById('balAmt').textContent = fmt(totalBalance()); }
 function dmsg(t,c=''){ const m=document.getElementById('depMsg'); m.textContent=t; m.className='msg '+c; }
 function wmsg(t,c=''){ const m=document.getElementById('wdMsg'); m.textContent=t; m.className='msg '+c; }
 
 function doDeposit(){
   const amt = parseFloat(document.getElementById('depAmt').value);
   if(!amt || amt<=0) return dmsg('Enter a valid amount.','err');
-  dmsg('Awaiting network confirmations…','ok');
-  acct.transactions.unshift({type:'DEPOSIT', asset:document.getElementById('depAsset').value, amount:amt, status:'PENDING', date:Date.now()});
+  const txId = Date.now();
+  acct.transactions.unshift({id:txId, type:'DEPOSIT', asset:document.getElementById('depAsset').value, amount:amt, status:'PENDING', date:Date.now()});
   save();
-  setTimeout(()=>{
-    const tx = acct.transactions.find(t=>t.status==='PENDING' && t.type==='DEPOSIT');
-    if(tx){ tx.status='COMPLETED'; acct.balance+=amt; acct.totalDeposits+=amt; save(); }
-    render(); dmsg('Deposit confirmed: '+fmt(amt)+' credited.','ok');
-    document.getElementById('depAmt').value='';
-  }, 6000);
+  location.href = 'deposit-status.html?id=' + txId;
 }
 
 function doWithdraw(){
   const amt = parseFloat(document.getElementById('wdAmt').value);
-  const addr = document.getElementById('wdAddr').value.trim();
   if(!amt || amt<=0) return wmsg('Enter a valid amount.','err');
   if(amt > acct.balance) return wmsg('Insufficient balance.','err');
-  if(addr.length < 10) return wmsg('Enter a valid destination address.','err');
+  // validate method fields
+  const def = WD_METHODS[curMethod];
+  const vals = [];
+  for(let i=0;i<def.fields.length;i++){
+    const v = document.getElementById('wf'+i).value.trim();
+    if(!v) return wmsg('Please fill in: '+def.fields[i][0],'err');
+    vals.push(v);
+  }
   const fee = +(amt*0.01).toFixed(2);
   acct.balance -= amt;
   acct.totalWithdrawals += (amt - fee);
-  acct.transactions.unshift({type:'WITHDRAW', asset:document.getElementById('wdAsset').value, amount:amt-fee, status:'PROCESSING', date:Date.now()});
+  acct.transactions.unshift({
+    type:'WITHDRAW', asset:curMethod + ' → ' + vals[0].slice(0,18),
+    amount:amt-fee, status:'PROCESSING', date:Date.now()
+  });
   save(); render();
-  wmsg('Withdrawal of '+fmt(amt-fee)+' requested (fee '+fmt(fee)+').','ok');
-  document.getElementById('wdAmt').value=''; document.getElementById('wdAddr').value='';
+  wmsg('Withdrawal of '+fmt(amt-fee)+' via '+curMethod+' requested (fee '+fmt(fee)+').','ok');
+  document.getElementById('wdAmt').value='';
+  def.fields.forEach((f,i)=>document.getElementById('wf'+i).value='');
   setTimeout(()=>{
     const tx = acct.transactions.find(t=>t.status==='PROCESSING' && t.type==='WITHDRAW');
     if(tx){ tx.status='COMPLETED'; save(); }
@@ -162,7 +214,6 @@ function doWithdraw(){
   }, 8000);
 }
 
-// honor ?tab=withdraw from dashboard button
 const q = new URLSearchParams(location.search);
 if(q.get('tab')==='withdraw') switchTab('withdraw');
 
