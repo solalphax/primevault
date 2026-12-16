@@ -7,23 +7,60 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
   body { background:#0a0e14; color:#e6e9ef; max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; }
+  /* TOP BAR */
   .topbar { display:flex; justify-content:space-between; align-items:center; padding:16px 18px; }
-  .topbar .icon-btn { background:none; border:none; color:#e6e9ef; font-size:20px; cursor:pointer; position:relative; }
+  .icon-btn { background:none; border:none; color:#e6e9ef; font-size:20px; cursor:pointer; position:relative; }
   .dot { position:absolute; top:0; right:0; width:8px; height:8px; background:#ef4444; border-radius:50%; }
   .avatar { width:38px; height:38px; border-radius:50%; background:#2f7bff; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; cursor:pointer; }
-  .balance-card { margin:6px 16px 16px; background:linear-gradient(135deg,#1a5cff,#2f7bff); border-radius:16px; padding:24px 20px; }
-  .balance-card .lbl { font-size:12px; opacity:.85; letter-spacing:1px; }
-  .balance-card .amt { font-size:32px; font-weight:800; margin:6px 0 20px; }
-  .bal-actions { display:flex; gap:10px; }
+  /* SIDE MENU */
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); opacity:0; pointer-events:none; transition:.25s; z-index:90; }
+  .overlay.open { opacity:1; pointer-events:auto; }
+  .side-menu { position:fixed; top:0; left:-300px; width:280px; height:100%; background:#0d1219; border-right:1px solid #1c2532; transition:left .28s ease; z-index:95; display:flex; flex-direction:column; }
+  .side-menu.open { left:0; }
+  .sm-head { padding:22px 20px; border-bottom:1px solid #1c2532; display:flex; align-items:center; gap:12px; }
+  .sm-logo { font-size:18px; font-weight:800; }
+  .sm-logo span { color:#2f7bff; }
+  .sm-close { margin-left:auto; background:none; border:none; color:#66707e; font-size:22px; cursor:pointer; }
+  .sm-user { display:flex; align-items:center; gap:12px; padding:18px 20px; background:#111722; }
+  .sm-user .nm { font-size:14px; font-weight:700; }
+  .sm-user .em { font-size:11px; color:#66707e; }
+  .sm-links { padding:10px 0; flex:1; }
+  .sm-links a { display:flex; align-items:center; gap:14px; padding:13px 20px; color:#9aa4b2; font-size:14px; text-decoration:none; }
+  .sm-links a:hover, .sm-links a.active { background:#111722; color:#fff; border-left:3px solid #2f7bff; padding-left:17px; }
+  .sm-links .l-ic { width:22px; text-align:center; }
+  .sm-foot { padding:16px 20px; border-top:1px solid #1c2532; }
+  .sm-logout { display:flex; align-items:center; gap:14px; color:#ef4444; font-size:14px; cursor:pointer; }
+  /* GREETING */
+  .greet { padding:2px 18px 14px; }
+  .greet .hi { font-size:19px; font-weight:800; }
+  .greet .sub { font-size:12px; color:#9aa4b2; margin-top:3px; }
+  /* TICKER */
+  .tick-strip { overflow:hidden; border-block:1px solid #1c2532; background:#0d1219; padding:9px 0; margin-bottom:16px; }
+  .tick-inner { display:flex; gap:30px; white-space:nowrap; animation:scroll 26s linear infinite; font-size:12px; }
+  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .up{color:#22c55e} .down{color:#ef4444}
+  /* BALANCE CARD */
+  .balance-card { margin:0 16px 16px; background:linear-gradient(135deg,#1a5cff,#2f7bff); border-radius:16px; padding:22px 20px; position:relative; overflow:hidden; }
+  .balance-card::after { content:'💳'; position:absolute; right:-12px; bottom:-18px; font-size:90px; opacity:.12; }
+  .balance-card .lbl { font-size:11px; opacity:.85; letter-spacing:1px; }
+  .balance-card .amt { font-size:31px; font-weight:800; margin:6px 0 18px; }
+  .bal-actions { display:flex; gap:10px; position:relative; z-index:1; }
   .bal-actions a { flex:1; text-decoration:none; }
-  .bal-btn { display:flex; align-items:center; justify-content:center; gap:6px; padding:12px 0; border-radius:12px; font-weight:700; font-size:14px; background:rgba(255,255,255,.14); color:#fff; }
+  .bal-btn { display:flex; align-items:center; justify-content:center; gap:6px; padding:12px 0; border-radius:12px; font-weight:700; font-size:13px; background:rgba(255,255,255,.14); color:#fff; }
   .bal-btn.solid { background:#fff; color:#1a5cff; }
+  /* SNAPSHOT */
+  .snap { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px 16px; }
+  .snap .cell { background:#111722; border:1px solid #1c2532; border-radius:14px; padding:14px 16px; }
+  .snap .k { font-size:11px; color:#66707e; letter-spacing:.5px; }
+  .snap .v { font-size:17px; font-weight:800; margin-top:4px; }
+  /* ORDER CARD */
   .order-card { margin:0 16px 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; display:flex; align-items:center; gap:14px; cursor:pointer; }
   .order-icon { width:44px; height:44px; border-radius:12px; background:#16233a; display:flex; align-items:center; justify-content:center; font-size:20px; }
   .order-card h3 { font-size:15px; display:flex; align-items:center; gap:8px; }
-  .order-card h3 .code-tag { font-size:10px; background:#1c2532; color:#9aa4b2; padding:2px 8px; border-radius:5px; font-weight:600; }
+  .code-tag { font-size:10px; background:#1c2532; color:#9aa4b2; padding:2px 8px; border-radius:5px; font-weight:600; }
   .order-card p { font-size:12px; color:#9aa4b2; margin-top:4px; }
   .chev { margin-left:auto; color:#66707e; font-size:20px; }
+  /* STATS */
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px 16px; }
   .stat { background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px 16px; }
   .stat .s-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; margin-bottom:14px; }
@@ -34,7 +71,21 @@
   .ig-gold { background:rgba(245,158,11,.12); color:#f59e0b; }
   .ig-red  { background:rgba(239,68,68,.12); color:#ef4444; }
   .trade-now { display:block; margin:0 16px 16px; text-align:center; background:#2f7bff; color:#fff; padding:16px; border-radius:14px; font-weight:800; text-decoration:none; font-size:15px; }
-  .wallet-card { margin:0 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; display:flex; align-items:center; gap:14px; cursor:pointer; }
+  .wallet-card { margin:0 16px 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; display:flex; align-items:center; gap:14px; cursor:pointer; }
+  /* ACTIVITY */
+  .sec-head { display:flex; justify-content:space-between; align-items:center; margin:4px 18px 10px; }
+  .sec-head h3 { font-size:13px; color:#9aa4b2; letter-spacing:.5px; font-weight:700; }
+  .sec-head a { font-size:12px; color:#2f7bff; text-decoration:none; }
+  .tx { margin:0 16px 8px; background:#111722; border:1px solid #1c2532; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
+  .tx .t-l { font-size:13px; font-weight:700; }
+  .tx .t-sub { font-size:11px; color:#66707e; margin-top:2px; }
+  .tx .t-r { text-align:right; }
+  .tx .t-amt { font-size:13px; font-weight:800; }
+  .tx .t-st { font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; }
+  .st-ok { background:rgba(34,197,94,.15); color:#22c55e; }
+  .st-pend { background:rgba(245,158,11,.15); color:#f59e0b; }
+  .st-loss { background:rgba(239,68,68,.15); color:#ef4444; }
+  /* BOTTOM NAV */
   .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
   .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
   .bottom-nav a.active { color:#2f7bff; }
@@ -44,13 +95,45 @@
 </head>
 <body>
 
+<!-- SIDE MENU -->
+<div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
+<div class="side-menu" id="sideMenu">
+  <div class="sm-head">
+    <div class="sm-logo">PRIME<span>VAULT</span></div>
+    <button class="sm-close" onclick="toggleMenu(false)">✕</button>
+  </div>
+  <div class="sm-user">
+    <span class="avatar" id="smAvatar">P</span>
+    <div><div class="nm" id="smName">Trader</div><div class="em" id="smEmail">—</div></div>
+  </div>
+  <div class="sm-links">
+    <a href="dashboard.html" class="active"><span class="l-ic">🏠</span>Dashboard</a>
+    <a href="trade.html"><span class="l-ic">📊</span>Trade Markets</a>
+    <a href="portfolio.html"><span class="l-ic">💼</span>Portfolio</a>
+    <a href="wallet.html?tab=deposit"><span class="l-ic">⬇</span>Deposit Funds</a>
+    <a href="wallet.html?tab=withdraw"><span class="l-ic">⬆</span>Withdraw Funds</a>
+    <a href="transactions.html"><span class="l-ic">🧾</span>Transaction History</a>
+    <a href="profile.html"><span class="l-ic">👤</span>Profile &amp; Settings</a>
+    <a href="profile.html#verification"><span class="l-ic">🛡️</span>Verification Center</a>
+    <a href="index.html"><span class="l-ic">🌐</span>Visit Website</a>
+  </div>
+  <div class="sm-foot"><div class="sm-logout" onclick="logout()">⏻&nbsp; Log Out</div></div>
+</div>
+
 <div class="topbar">
-  <button class="icon-btn" onclick="openMenu()">☰</button>
+  <button class="icon-btn" onclick="toggleMenu(true)">☰</button>
   <div>
-    <button class="icon-btn" onclick="alert('No new notifications.')">🔔<span class="dot"></span></button>
-    <span class="avatar" id="avatar" onclick="location.href='profile.html'">P</span>
+    <button class="icon-btn" onclick="location.href='transactions.html'">🔔<span class="dot"></span></button>
+    <span class="avatar" onclick="location.href='profile.html'">P</span>
   </div>
 </div>
+
+<div class="greet">
+  <div class="hi" id="greetHi">Welcome back</div>
+  <div class="sub">Here's your portfolio overview</div>
+</div>
+
+<div class="tick-strip"><div class="tick-inner" id="ticker"></div></div>
 
 <div class="balance-card">
   <div class="lbl">TOTAL BALANCE</div>
@@ -60,6 +143,11 @@
     <a href="wallet.html?tab=withdraw"><div class="bal-btn">⬆ Withdraw</div></a>
     <a href="trade.html"><div class="bal-btn">📊 Trade</div></a>
   </div>
+</div>
+
+<div class="snap">
+  <div class="cell"><div class="k">EQUITY</div><div class="v" id="vEq">$0.00</div></div>
+  <div class="cell"><div class="k">OPEN P/L</div><div class="v up" id="vPL">$0.00</div></div>
 </div>
 
 <div class="order-card" onclick="location.href='trade.html'">
@@ -105,6 +193,9 @@
   <span class="chev">›</span>
 </div>
 
+<div class="sec-head"><h3>RECENT ACTIVITY</h3><a href="transactions.html">View all ›</a></div>
+<div id="recentTx"></div>
+
 <div class="bottom-nav">
   <a href="dashboard.html" class="active"><span class="n-icon">🏠</span>Home</a>
   <a href="trade.html"><span class="n-icon">📊</span>Trade</a>
@@ -116,28 +207,139 @@
 <footer>Simulated trading environment — no real funds.</footer>
 
 <script>
+/* ============================================================
+   ★★★  EDIT YOUR FIGURES HERE  ★★★
+   Change the numbers below, save, then reload the page once —
+   the values are applied to your account automatically.
+   ============================================================ */
+const CONFIG = {
+  TOTAL_DEPOSITS: 340.00,   // ← shown in the TOTAL DEPOSITS box
+  TOTAL_PROFIT:   0.00,     // ← shown in the TOTAL PROFIT box (edit this)
+  REFERRAL_BONUS: 0.00,     // ← shown in the REFERRAL BONUS box
+  PROFIT_TICK_MIN: 0.02,    // simulator: smallest auto-profit added every 4s
+  PROFIT_TICK_MAX: 0.09,    // simulator: largest auto-profit added every 4s
+};
+
 const email = localStorage.getItem('pv_session');
 if(!email) location.href = 'auth.html';
 const KEY = 'pv_acct_' + email;
 let acct = JSON.parse(localStorage.getItem(KEY));
 if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
 
+// Apply CONFIG to this account once (re-edit the numbers above & reload to re-apply)
+const cfgKey = 'pv_cfg_applied_' + email;
+if(!localStorage.getItem(cfgKey)){
+  acct.totalDeposits = CONFIG.TOTAL_DEPOSITS;
+  acct.totalProfit   = CONFIG.TOTAL_PROFIT;
+  acct.referralBonus = CONFIG.REFERRAL_BONUS;
+  acct.balance = CONFIG.TOTAL_DEPOSITS + CONFIG.TOTAL_PROFIT + CONFIG.REFERRAL_BONUS - acct.totalWithdrawals;
+  localStorage.setItem(KEY, JSON.stringify(acct));
+  localStorage.setItem(cfgKey, '1');
+  location.reload();
+}
+
+let prices = JSON.parse(localStorage.getItem('pv_prices')||'[]');
 const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-function save(){ localStorage.setItem(KEY, JSON.stringify(acct)); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(acct));
+
+/* ---------- greeting ---------- */
+(function(){
+  const h = new Date().getHours();
+  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greetHi').textContent = part + ', ' + (acct.name||'Trader').split(' ')[0];
+  document.getElementById('smName').textContent = acct.name || 'Trader';
+  document.getElementById('smEmail').textContent = email;
+  document.getElementById('smAvatar').textContent = (acct.name||'P')[0].toUpperCase();
+})();
+
+/* ---------- side menu ---------- */
+function toggleMenu(open){
+  document.getElementById('sideMenu').classList.toggle('open', open);
+  document.getElementById('overlay').classList.toggle('open', open);
+}
+function logout(){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
+
+/* ---------- live figures ---------- */
+function totalBalance(){ return acct.totalDeposits + acct.totalProfit + acct.referralBonus - acct.totalWithdrawals; }
+function pnlOf(p){
+  const a = prices.find(x=>x.sym===p.sym);
+  const price = a ? a.p : p.entry;
+  return (price - p.entry)/p.entry * p.margin * p.lev * (p.dir==='LONG'?1:-1);
+}
+let shownBal = null;
+function animateBal(to){
+  const el = document.getElementById('balAmt');
+  if(shownBal === null){ shownBal = to; el.textContent = fmt(to); return; }
+  const from = shownBal, start = performance.now(), dur = 800;
+  (function step(t){
+    const k = Math.min(1,(t-start)/dur);
+    el.textContent = fmt(from + (to-from)*k);
+    if(k<1) requestAnimationFrame(step); else shownBal = to;
+  })(start);
+}
+function renderTicker(){
+  if(!prices.length) return;
+  document.getElementById('ticker').innerHTML = prices.concat(prices).map(a=>
+    `<span><b>${a.sym}</b> $${a.p.toLocaleString()} <span class="${a.chg>=0?'up':'down'}">${a.chg>=0?'▲':'▼'}${Math.abs(a.chg||0).toFixed(2)}%</span></span>`).join('');
+}
 function render(){
-  document.getElementById('balAmt').textContent = fmt(acct.balance);
+  const margin = acct.positions.reduce((s,p)=>s+p.margin,0);
+  const upl = acct.positions.reduce((s,p)=>s+pnlOf(p),0);
+  animateBal(totalBalance());
+  document.getElementById('vEq').textContent = fmt(totalBalance() + upl);
+  const plEl = document.getElementById('vPL');
+  plEl.textContent = (upl>=0?'+':'') + fmt(upl);
+  plEl.className = 'v ' + (upl>=0?'up':'down');
   document.getElementById('vProfit').textContent = fmt(acct.totalProfit);
   document.getElementById('vDep').textContent = fmt(acct.totalDeposits);
   document.getElementById('vRef').textContent = fmt(acct.referralBonus);
   document.getElementById('vWd').textContent = fmt(acct.totalWithdrawals);
-  document.getElementById('avatar').textContent = (acct.name||'P')[0].toUpperCase();
+  renderTicker();
+
+  // recent activity (auto-populated by every deposit / withdrawal / trade)
+  const txs = acct.transactions.slice(0,3);
+  document.getElementById('recentTx').innerHTML = txs.length ? txs.map(t=>{
+    const st = (t.status==='COMPLETED'||t.status==='EXECUTED'||t.status==='CREDITED') ? 'st-ok' : t.status==='LOSS' ? 'st-loss' : 'st-pend';
+    return `<div class="tx" onclick="location.href='transactions.html'">
+      <div><div class="t-l">${t.type}</div><div class="t-sub">${t.asset} · ${new Date(t.date).toLocaleDateString()}</div></div>
+      <div class="t-r"><div class="t-amt ${t.amount>=0?'up':'down'}">${t.amount>=0?'+':''}${fmt(t.amount)}</div><span class="t-st ${st}">${t.status}</span></div>
+    </div>`;
+  }).join('') : '<div class="tx"><div class="t-sub">No activity yet</div></div>';
 }
-function openMenu(){
-  const c = prompt('Menu:\n1. Transactions\n2. Profile / Settings\n3. Log out\n\nEnter number:');
-  if(c==='1') location.href='transactions.html';
-  if(c==='2') location.href='profile.html';
-  if(c==='3'){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
-}
+
+/* ---------- live engine ----------
+   • Completes stale deposits automatically (adds to balance AND history)
+   • Withdrawals made anywhere are already in history
+   • Simulates profit accrual and logs a PROFIT CREDIT entry each cycle */
+let tickCount = 0, profitBuffer = 0;
+setInterval(()=>{
+  let changed = false;
+
+  // stale deposit sweep → balance + history
+  acct.transactions.forEach(t=>{
+    if(t.type==='DEPOSIT' && t.status==='PENDING' && Date.now()-t.date > 30000){
+      t.status='COMPLETED'; acct.totalDeposits+=t.amount; acct.balance+=t.amount; changed=true;
+    }
+  });
+
+  // profit accrual tick
+  const d = +(CONFIG.PROFIT_TICK_MIN + Math.random()*(CONFIG.PROFIT_TICK_MAX-CONFIG.PROFIT_TICK_MIN)).toFixed(2);
+  acct.totalProfit = +(acct.totalProfit + d).toFixed(2);
+  acct.balance = +(acct.balance + d).toFixed(2);
+  profitBuffer = +(profitBuffer + d).toFixed(2);
+  changed = true;
+
+  // every ~15 ticks (~1 min): write a PROFIT CREDIT row to history
+  if(++tickCount >= 15 && profitBuffer > 0){
+    acct.transactions.unshift({type:'PROFIT CREDIT', asset:'AUTO-YIELD', amount:+profitBuffer, status:'CREDITED', date:Date.now()});
+    tickCount = 0; profitBuffer = 0;
+  }
+
+  if(changed) save();
+  render();
+}, 4000);
+
+setInterval(()=>{ prices = JSON.parse(localStorage.getItem('pv_prices')||'[]'); render(); }, 2500);
 render();
 </script>
 </body>
