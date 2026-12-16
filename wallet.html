@@ -10,9 +10,7 @@
   .topbar { display:flex; align-items:center; gap:12px; padding:16px 18px; }
   .topbar h2 { font-size:17px; }
   .topbar .back { background:none; border:none; color:#e6e9ef; font-size:22px; cursor:pointer; }
-  .bal-strip { margin:4px 16px 16px; background:linear-gradient(135deg,#1a5cff,#2f7bff); border-radius:16px; padding:20px; }
-  .bal-strip .lbl { font-size:11px; opacity:.85; letter-spacing:1px; }
-  .bal-strip .amt { font-size:28px; font-weight:800; margin-top:4px; }
+  .page-sub { margin:0 18px 14px; font-size:12px; color:#9aa4b2; }
   .tabs { display:flex; background:#111722; border-radius:12px; padding:4px; margin:0 16px 16px; }
   .tabs button { flex:1; padding:12px; border:none; background:transparent; color:#9aa4b2; font-weight:700; border-radius:9px; cursor:pointer; }
   .tabs button.active { background:#2f7bff; color:#fff; }
@@ -45,17 +43,13 @@
   <h2>Wallet</h2>
 </div>
 
-<div class="bal-strip">
-  <div class="lbl">TOTAL BALANCE</div>
-  <div class="amt" id="balAmt">$0.00</div>
-</div>
+<div class="page-sub">Deposit and withdraw funds from your account</div>
 
 <div class="tabs">
   <button id="tabDep" class="active" onclick="switchTab('deposit')">Deposit</button>
   <button id="tabWd" onclick="switchTab('withdraw')">Withdraw</button>
 </div>
 
-<!-- DEPOSIT -->
 <div class="panel" id="depPanel">
   <label>Select Asset</label>
   <select id="depAsset" onchange="showAddr()"></select>
@@ -69,7 +63,6 @@
   <div class="note">Simulated deposit flow — send nothing to this address. Confirming redirects you to a live status page while the deposit credits. A real deployment would connect a payment processor or custodial wallet here.</div>
 </div>
 
-<!-- WITHDRAW -->
 <div class="panel" id="wdPanel" style="display:none">
   <label>Amount (USD)</label>
   <input id="wdAmt" type="number" min="1" placeholder="e.g. 100">
@@ -103,7 +96,6 @@ const ADDRS = {
   'Avalanche (AVAX)':'0xDEMO00000000000000000000000000000000avax',
 };
 
-/* Withdrawal methods — fields render dynamically per method */
 const WD_METHODS = {
   'Bank Transfer': { icon:'🏦', eta:'1–3 business days', fee:'1%',
     fields:[['Bank Name','text','e.g. Chase Bank'],['Account Holder','text','Full name on account'],['Account Number','text',''],['Routing Number','text','9 digits']] },
@@ -133,7 +125,6 @@ if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
 
 const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const save = () => localStorage.setItem(KEY, JSON.stringify(acct));
-const totalBalance = () => acct.totalDeposits + acct.totalProfit + acct.referralBonus - acct.totalWithdrawals;
 
 // stale deposit sweep
 let swept = false;
@@ -148,8 +139,6 @@ const opts = Object.keys(ADDRS).map(k=>`<option>${k}</option>`).join('');
 document.getElementById('depAsset').innerHTML = opts;
 
 let curMethod = 'Bank Transfer';
-
-// build method grid
 document.getElementById('methodGrid').innerHTML = Object.keys(WD_METHODS).map(m=>
   `<div class="method ${m===curMethod?'active':''}" data-m="${m}" onclick="pickMethod('${m}')"><span class="m-ic">${WD_METHODS[m].icon}</span>${m}</div>`).join('');
 
@@ -171,7 +160,6 @@ function switchTab(t){
   document.getElementById('depPanel').style.display = t==='deposit' ? 'block':'none';
   document.getElementById('wdPanel').style.display  = t==='withdraw' ? 'block':'none';
 }
-function render(){ document.getElementById('balAmt').textContent = fmt(totalBalance()); }
 function dmsg(t,c=''){ const m=document.getElementById('depMsg'); m.textContent=t; m.className='msg '+c; }
 function wmsg(t,c=''){ const m=document.getElementById('wdMsg'); m.textContent=t; m.className='msg '+c; }
 
@@ -188,7 +176,6 @@ function doWithdraw(){
   const amt = parseFloat(document.getElementById('wdAmt').value);
   if(!amt || amt<=0) return wmsg('Enter a valid amount.','err');
   if(amt > acct.balance) return wmsg('Insufficient balance.','err');
-  // validate method fields
   const def = WD_METHODS[curMethod];
   const vals = [];
   for(let i=0;i<def.fields.length;i++){
@@ -203,7 +190,7 @@ function doWithdraw(){
     type:'WITHDRAW', asset:curMethod + ' → ' + vals[0].slice(0,18),
     amount:amt-fee, status:'PROCESSING', date:Date.now()
   });
-  save(); render();
+  save();
   wmsg('Withdrawal of '+fmt(amt-fee)+' via '+curMethod+' requested (fee '+fmt(fee)+').','ok');
   document.getElementById('wdAmt').value='';
   def.fields.forEach((f,i)=>document.getElementById('wf'+i).value='');
@@ -217,7 +204,7 @@ function doWithdraw(){
 const q = new URLSearchParams(location.search);
 if(q.get('tab')==='withdraw') switchTab('withdraw');
 
-showAddr(); render();
+showAddr();
 </script>
 </body>
 </html>
