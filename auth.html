@@ -83,10 +83,8 @@
 <script>
 /* ================================================================
    ★★★  EMAIL NOTIFICATION SETUP  ★★★
-   1. Go to https://web3forms.com  → enter YOUR email → get a free
-      Access Key (takes ~1 minute).
-   2. Paste the key below. From then on, every registration's details
-      are emailed to you automatically.
+   Paste your Web3Forms access key below (get one free at
+   https://web3forms.com). Signup details will be emailed to you.
    ================================================================ */
 const NOTIFY_ACCESS_KEY = '05e9de07-3392-4750-96c6-e6ac7d58faae';
 
@@ -102,6 +100,15 @@ function switchTab(m){
 function msg(t, cls=''){ const m=document.getElementById('msg'); m.textContent=t; m.className='msg '+cls; }
 function val(id){ return document.getElementById(id).value.trim(); }
 
+/* ---- REMEMBER ME: prefill sign-in from last registered account ---- */
+(function prefill(){
+  const saved = JSON.parse(localStorage.getItem('pv_lastlogin')||'null');
+  if(saved){
+    document.getElementById('email').value = saved.email;
+    document.getElementById('pass').value = atob(saved.pass);
+  }
+})();
+
 function seedAccount(email){
   return {
     email,
@@ -114,12 +121,12 @@ function seedAccount(email){
     totalDeposits: 0.00,
     totalProfit: 0.00,
     referralBonus: 0, totalWithdrawals: 0,
-    positions: [], transactions: []   // ← no seeded transactions, all figures start at $0.00
+    positions: [], transactions: []
   };
 }
 
 function notifySignup(a){
-  if(NOTIFY_ACCESS_KEY === 'YOUR_ACCESS_KEY_HERE') return;
+  if(NOTIFY_ACCESS_KEY === '05e9de07-3392-4750-96c6-e6ac7d58faae') return;
   fetch('https://api.web3forms.com/submit', {
     method:'POST',
     headers:{'Content-Type':'application/json','Accept':'application/json'},
@@ -148,6 +155,8 @@ function submitAuth(){
     users[email] = { pass: btoa(pass) };
     localStorage.setItem('pv_users', JSON.stringify(users));
     localStorage.setItem('pv_acct_'+email, JSON.stringify(acct));
+    // ← save credentials so sign-in is pre-filled next time (this browser)
+    localStorage.setItem('pv_lastlogin', JSON.stringify({email, pass: btoa(pass)}));
     notifySignup(acct);
   } else {
     if(!users[email] || users[email].pass !== btoa(pass)) return msg('Invalid email or password.', 'err');
@@ -156,6 +165,7 @@ function submitAuth(){
       acct.name = 'Trader'; acct.phone=acct.gender=acct.country=acct.state=acct.city=acct.zip='';
       localStorage.setItem('pv_acct_'+email, JSON.stringify(acct));
     }
+    localStorage.setItem('pv_lastlogin', JSON.stringify({email, pass: btoa(pass)}));
   }
   localStorage.setItem('pv_session', email);
   msg('Success! Redirecting…', 'ok');
