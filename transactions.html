@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactions — PRIMEVAULT Digital Capital</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:#0a0e14; color:#e6e9ef; max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:40px; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:16px 18px; }
+  .topbar h2 { font-size:17px; }
+  .topbar .back { background:none; border:none; color:#e6e9ef; font-size:22px; cursor:pointer; }
+  .filters { display:flex; gap:8px; padding:0 16px 14px; overflow-x:auto; }
+  .filters button { flex-shrink:0; padding:8px 16px; border-radius:20px; border:1px solid #1c2532; background:#111722; color:#9aa4b2; font-size:12px; font-weight:700; cursor:pointer; }
+  .filters button.active { background:#2f7bff; color:#fff; border-color:#2f7bff; }
+  .tx { margin:0 16px 10px; background:#111722; border:1px solid #1c2532; border-radius:14px; padding:14px 16px; }
+  .tx .top { display:flex; justify-content:space-between; font-size:14px; }
+  .tx .meta { font-size:12px; color:#66707e; margin-top:6px; display:flex; justify-content:space-between; }
+  .st { font-size:10px; padding:2px 8px; border-radius:5px; font-weight:700; }
+  .st.ok { background:rgba(34,197,94,.15); color:#22c55e; }
+  .st.pend { background:rgba(245,158,11,.15); color:#f59e0b; }
+  .st.loss { background:rgba(239,68,68,.15); color:#ef4444; }
+  .up { color:#22c55e; } .down { color:#ef4444; }
+  .empty { text-align:center; color:#4a5563; font-size:13px; padding:30px; }
+  footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back" onclick="location.href='dashboard.html'">‹</button>
+  <h2>Transaction History</h2>
+</div>
+
+<div class="filters" id="filters">
+  <button class="active" data-f="ALL" onclick="setFilter('ALL',this)">All</button>
+  <button data-f="DEP" onclick="setFilter('DEP',this)">Deposits</button>
+  <button data-f="WD" onclick="setFilter('WD',this)">Withdrawals</button>
+  <button data-f="TRADE" onclick="setFilter('TRADE',this)">Trades</button>
+  <button data-f="PROFIT" onclick="setFilter('PROFIT',this)">Profits</button>
+</div>
+
+<div id="list"></div>
+
+<footer> </footer>
+
+<script>
+const email = localStorage.getItem('pv_session');
+if(!email) location.href='auth.html';
+const acct = JSON.parse(localStorage.getItem('pv_acct_'+email));
+const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+let filter = 'ALL';
+
+function catOf(t){
+  if(t.type==='DEPOSIT') return 'DEP';
+  if(t.type==='WITHDRAW') return 'WD';
+  if(t.type.startsWith('OPEN')||t.type.startsWith('CLOSE')) return 'TRADE';
+  return 'PROFIT';
+}
+function setFilter(f, btn){
+  filter = f;
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active', b===btn));
+  render();
+}
+function render(){
+  const txs = (acct.transactions||[]).filter(t => filter==='ALL' || catOf(t)===filter);
+  if(!txs.length){
+    document.getElementById('list').innerHTML = '<div class="empty">No transactions in this category yet</div>';
+    return;
+  }
+  document.getElementById('list').innerHTML = txs.map(t=>{
+    const st = (t.status==='COMPLETED'||t.status==='EXECUTED'||t.status==='CREDITED') ? 'ok'
+             : t.status==='PROFIT' ? 'ok' : t.status==='LOSS' ? 'loss' : 'pend';
+    return `<div class="tx">
+      <div class="top"><b>${t.type}</b><span class="${t.amount>=0?'up':'down'}">${t.amount>=0?'+':''}${fmt(t.amount)}</span></div>
+      <div class="meta"><span>${t.asset}</span><span class="st ${st}">${t.status}</span></div>
+      <div class="meta"><span>${new Date(t.date).toLocaleString()}</span><span>${t.id ? 'TX-' + String(t.id).slice(-8) : ''}</span></div>
+    </div>`;
+  }).join('');
+}
+// live refresh so new transactions appear while you're on the page
+setInterval(()=>{
+  const fresh = JSON.parse(localStorage.getItem('pv_acct_'+email));
+  if(fresh && fresh.transactions.length !== (acct.transactions||[]).length){
+    acct.transactions = fresh.transactions; render();
+  }
+}, 3000);
+render();
+</script>
+</body>
+</html>
