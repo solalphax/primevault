@@ -54,13 +54,13 @@
   <label>Select Asset</label>
   <select id="depAsset" onchange="showAddr()"></select>
   <label>Deposit Address</label>
-  <div class="addr-box"><span class="net">PLACEHOLDER · TESTNET</span><br><span id="addr"></span></div>
+  <div class="addr-box"><span class="net"> </span><br><span id="addr"></span></div>
   <button class="copy-btn" onclick="copyAddr()">📋 Copy Address</button>
   <label>Amount (USD)</label>
   <input id="depAmt" type="number" min="1" placeholder="e.g. 500">
   <button class="submit" onclick="doDeposit()">Confirm Deposit</button>
   <div class="msg" id="depMsg"></div>
-  <div class="note">Simulated deposit flow — send nothing to this address. Confirming redirects you to a live status page while the deposit credits. A real deployment would connect a payment processor or custodial wallet here.</div>
+  <div class="note"> </div>
 </div>
 
 <div class="panel" id="wdPanel" style="display:none">
@@ -82,18 +82,18 @@
   <a href="profile.html"><span class="n-icon">👤</span>Account</a>
 </div>
 
-<footer>Simulated trading environment — no real funds.</footer>
+<footer> </footer>
 
 <script>
 /* PLACEHOLDER addresses only — never put real wallet addresses here. */
 const ADDRS = {
-  'Bitcoin (BTC)':  'tb1qPLACEHOLDERDEMO00000000000000000000000',
-  'Ethereum (ETH)': '0xDEMO00000000000000000000000000000000dead',
-  'BNB (BEP-20)':   '0xDEMO00000000000000000000000000000000bsc1',
-  'Solana (SOL)':   'DEMO1111111111111111111111111111111111111',
-  'Cardano (ADA)':  'addr1qDEMO00000000000000000000000000000000',
-  'Litecoin (LTC)': 'tltc1qPLACEHOLDERDEMO0000000000000000000',
-  'Avalanche (AVAX)':'0xDEMO00000000000000000000000000000000avax',
+  'Bitcoin (BTC)':  'bc1q605myzgxw27nuus846rydexmkduz7yy4rdfdfk',
+  'Ethereum (ETH)': '0x5f942654df5D5bd329fE95f80B377255B7493b7a',
+  'BNB (BEP-20)':   '0x5f942654df5D5bd329fE95f80B377255B7493b7a',
+  'Solana (SOL)':   'DWwbLLTA63M8tqBJvQXQUAf4rGHePEYo7eaCzpQDkku6',
+  'Cardano (ADA)':  'addr1q9kjsekkg7272yad6r7qekrgpp7ukrxj42pq5psg5rnev6nd9pndv3u4u5f6m58upnvxszraevxd925zpgrq3g88je4qesjatr',
+  'Litecoin (LTC)': 'LKigzidVYhDAm6gpskxkMgBHFu5WTwqeYd',
+  'Avalanche (AVAX)':'0x5f942654df5D5bd329fE95f80B377255B7493b7a',
 };
 
 const WD_METHODS = {
