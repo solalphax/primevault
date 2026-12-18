@@ -25,15 +25,27 @@
   .note { font-size:11px; color:#66707e; margin-top:12px; line-height:1.6; }
   .msg { font-size:13px; text-align:center; min-height:18px; margin-top:12px; }
   .err { color:#ef4444; } .ok { color:#22c55e; }
-  .method-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-  .method { background:#0d1219; border:1px solid #1c2532; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer; font-size:12px; font-weight:700; color:#9aa4b2; }
-  .method .m-ic { font-size:22px; display:block; margin-bottom:6px; }
-  .method.active { border-color:#2f7bff; color:#fff; background:rgba(47,123,255,.08); }
-  #wdFields { margin-top:6px; }
+  /* SELECTABLE BOXES (shared by deposit & withdraw) */
+  .sec-lbl { font-size:12px; font-weight:800; color:#9aa4b2; letter-spacing:.6px; margin:16px 0 10px; }
+  .opt-box { display:flex; align-items:center; gap:14px; background:#0d1219; border:1px solid #1c2532; border-radius:14px; padding:15px 16px; margin-bottom:10px; cursor:pointer; transition:border-color .15s, background .15s; }
+  .opt-box:hover { border-color:#2f4a77; }
+  .opt-box.active { border-color:#2f7bff; background:rgba(47,123,255,.07); }
+  .opt-box .m-ic { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; background:#16233a; flex-shrink:0; }
+  .opt-box .m-name { font-weight:700; font-size:14px; }
+  .opt-box .m-sub { font-size:11px; color:#66707e; margin-top:3px; }
+  .opt-box .m-arrow { margin-left:auto; color:#66707e; font-size:20px; }
+  .opt-box.active .m-arrow { color:#2f7bff; }
+  #depFields, #wdFields { margin-top:14px; border-top:1px solid #1c2532; padding-top:4px; }
   .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
   .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
   .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
   footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
+  @media (min-width: 900px){
+    body { max-width: 1080px; }
+    .bottom-nav { max-width: 1080px; }
+    .panel { max-width: 720px; margin-left:auto; margin-right:auto; }
+    .tabs { max-width: 720px; margin-left:auto; margin-right:auto; }
+  }
 </style>
 </head>
 <body>
@@ -50,25 +62,23 @@
   <button id="tabWd" onclick="switchTab('withdraw')">Withdraw</button>
 </div>
 
+<!-- DEPOSIT -->
 <div class="panel" id="depPanel">
-  <label>Select Asset</label>
-  <select id="depAsset" onchange="showAddr()"></select>
-  <label>Deposit Address</label>
-  <div class="addr-box"><span class="net"> </span><br><span id="addr"></span></div>
-  <button class="copy-btn" onclick="copyAddr()">📋 Copy Address</button>
-  <label>Amount (USD)</label>
-  <input id="depAmt" type="number" min="1" placeholder="e.g. 500">
-  <button class="submit" onclick="doDeposit()">Confirm Deposit</button>
-  <div class="msg" id="depMsg"></div>
+  <div class="sec-lbl">CHOOSE DEPOSIT ASSET</div>
+  <div id="assetList"></div>
+  <div id="depFields"></div>
   <div class="note"> </div>
 </div>
 
+<!-- WITHDRAW -->
 <div class="panel" id="wdPanel" style="display:none">
   <label>Amount (USD)</label>
   <input id="wdAmt" type="number" min="1" placeholder="e.g. 100">
-  <label>Withdrawal Method</label>
-  <div class="method-grid" id="methodGrid"></div>
+
+  <div class="sec-lbl">CHOOSE WITHDRAWAL METHOD</div>
+  <div id="methodList"></div>
   <div id="wdFields"></div>
+
   <button class="submit submit-wd" onclick="doWithdraw()">Request Withdrawal</button>
   <div class="msg" id="wdMsg"></div>
   <div class="note" id="wdNote"></div>
@@ -87,33 +97,33 @@
 <script>
 /* PLACEHOLDER addresses only — never put real wallet addresses here. */
 const ADDRS = {
-  'Bitcoin (BTC)':  'bc1q605myzgxw27nuus846rydexmkduz7yy4rdfdfk',
-  'Ethereum (ETH)': '0x5f942654df5D5bd329fE95f80B377255B7493b7a',
-  'BNB (BEP-20)':   '0x5f942654df5D5bd329fE95f80B377255B7493b7a',
-  'Solana (SOL)':   'DWwbLLTA63M8tqBJvQXQUAf4rGHePEYo7eaCzpQDkku6',
-  'Cardano (ADA)':  'addr1q9kjsekkg7272yad6r7qekrgpp7ukrxj42pq5psg5rnev6nd9pndv3u4u5f6m58upnvxszraevxd925zpgrq3g88je4qesjatr',
-  'Litecoin (LTC)': 'LKigzidVYhDAm6gpskxkMgBHFu5WTwqeYd',
-  'Avalanche (AVAX)':'0x5f942654df5D5bd329fE95f80B377255B7493b7a',
+  'Bitcoin (BTC)':  { icon:'₿', color:'#f7931a', net:'Bitcoin Network', addr:'bc1q605myzgxw27nuus846rydexmkduz7yy4rdfdfk' },
+  'Ethereum (ETH)': { icon:'Ξ', color:'#8a9df8', net:'ERC-20',          addr:'0x5f942654df5D5bd329fE95f80B377255B7493b7a' },
+  'BNB (BEP-20)':   { icon:'B', color:'#f0b90b', net:'BNB Smart Chain', addr:'0x5f942654df5D5bd329fE95f80B377255B7493b7a' },
+  'Solana (SOL)':   { icon:'◎', color:'#9945ff', net:'Solana Network',  addr:'DWwbLLTA63M8tqBJvQXQUAf4rGHePEYo7eaCzpQDkku6' },
+  'Cardano (ADA)':  { icon:'A', color:'#3b82f6', net:'Cardano Network', addr:'addr1q9kjsekkg7272yad6r7qekrgpp7ukrxj42pq5psg5rnev6nd9pndv3u4u5f6m58upnvxszraevxd925zpgrq3g88je4qesjatr' },
+  'Litecoin (LTC)': { icon:'Ł', color:'#a6b9c8', net:'Litecoin Network',addr:'LKigzidVYhDAm6gpskxkMgBHFu5WTwqeYd' },
+  'Avalanche (AVAX)':{ icon:'▲', color:'#ef4444', net:'AVAX C-Chain',   addr:'0x5f942654df5D5bd329fE95f80B377255B7493b7a' },
 };
 
 const WD_METHODS = {
-  'Bank Transfer': { icon:'🏦', eta:'1–3 business days', fee:'1%',
+  'Bank Transfer': { icon:'🏦', desc:'Direct to your bank account', eta:'1–3 business days', fee:'1%',
     fields:[['Bank Name','text','e.g. Chase Bank'],['Account Holder','text','Full name on account'],['Account Number','text',''],['Routing Number','text','9 digits']] },
-  'Cash App':      { icon:'💵', eta:'Instant – 30 min', fee:'1%',
+  'Cash App':      { icon:'💵', desc:'Instant payout to your $cashtag', eta:'Instant – 30 min', fee:'1%',
     fields:[['$Cashtag','text','$johndoe']] },
-  'Zelle':         { icon:'⚡', eta:'Instant – 30 min', fee:'1%',
+  'Zelle':         { icon:'⚡', desc:'Sent to your Zelle email or phone', eta:'Instant – 30 min', fee:'1%',
     fields:[['Zelle Email or Phone','text','']] },
-  'PayPal':        { icon:'🅿️', eta:'Instant – 1 hour', fee:'1%',
+  'PayPal':        { icon:'🅿️', desc:'Sent to your PayPal balance', eta:'Instant – 1 hour', fee:'1%',
     fields:[['PayPal Email','email','']] },
-  'Chime':         { icon:'💳', eta:'Instant – 30 min', fee:'1%',
+  'Chime':         { icon:'💳', desc:'Instant payout to your Chime account', eta:'Instant – 30 min', fee:'1%',
     fields:[['Chime $cashtag or Email','text','']] },
-  'Venmo':         { icon:'💜', eta:'Instant – 30 min', fee:'1%',
+  'Venmo':         { icon:'💜', desc:'Sent to your Venmo balance', eta:'Instant – 30 min', fee:'1%',
     fields:[['Venmo @username','text','@johndoe']] },
-  'Bitcoin (BTC)': { icon:'₿', eta:'~30 min (network)', fee:'1%',
+  'Bitcoin (BTC)': { icon:'₿', desc:'On-chain BTC transfer', eta:'~30 min (network)', fee:'1%',
     fields:[['BTC Address','text','bc1q…']] },
-  'Ethereum (ETH)':{ icon:'Ξ', eta:'~5 min (network)', fee:'1%',
+  'Ethereum (ETH)':{ icon:'Ξ', desc:'On-chain ETH / ERC-20 transfer', eta:'~5 min (network)', fee:'1%',
     fields:[['ETH Address','text','0x…']] },
-  'USDT (TRC-20)': { icon:'₮', eta:'~2 min (network)', fee:'1%',
+  'USDT (TRC-20)': { icon:'₮', desc:'Tether on the Tron network', eta:'~2 min (network)', fee:'1%',
     fields:[['USDT TRC-20 Address','text','T…']] },
 };
 
@@ -126,7 +136,6 @@ if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
 const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const save = () => localStorage.setItem(KEY, JSON.stringify(acct));
 
-// stale deposit sweep
 let swept = false;
 acct.transactions.forEach(t=>{
   if(t.type==='DEPOSIT' && t.status==='PENDING' && Date.now()-t.date > 30000){
@@ -135,16 +144,52 @@ acct.transactions.forEach(t=>{
 });
 if(swept) save();
 
-const opts = Object.keys(ADDRS).map(k=>`<option>${k}</option>`).join('');
-document.getElementById('depAsset').innerHTML = opts;
+/* ---------- DEPOSIT ASSET BOXES ---------- */
+let curAsset = 'Bitcoin (BTC)';
+document.getElementById('assetList').innerHTML = Object.keys(ADDRS).map(k=>
+  `<div class="opt-box ${k===curAsset?'active':''}" data-m="${k}" onclick="pickAsset('${k}')">
+    <div class="m-ic" style="color:${ADDRS[k].color}">${ADDRS[k].icon}</div>
+    <div>
+      <div class="m-name">${k}</div>
+      <div class="m-sub">${ADDRS[k].net} · Placeholder/testnet</div>
+    </div>
+    <span class="m-arrow">›</span>
+  </div>`).join('');
 
+function pickAsset(k){
+  curAsset = k;
+  document.querySelectorAll('#assetList .opt-box').forEach(el=>el.classList.toggle('active', el.dataset.m===k));
+  renderDepFields();
+}
+function renderDepFields(){
+  const a = ADDRS[curAsset];
+  document.getElementById('depFields').innerHTML = `
+    <label>Deposit Address — ${curAsset}</label>
+    <div class="addr-box"><span class="net"> </span><br>${a.addr}</div>
+    <button class="copy-btn" onclick="copyAddr()">📋 Copy Address</button>
+    <label>Amount (USD)</label>
+    <input id="depAmt" type="number" min="1" placeholder="e.g. 500">
+    <button class="submit" onclick="doDeposit()">Confirm Deposit</button>
+    <div class="msg" id="depMsg"></div>`;
+}
+function copyAddr(){ navigator.clipboard.writeText(ADDRS[curAsset].addr).then(()=>alert('Address copied.')); }
+function dmsg(t,c=''){ const m=document.getElementById('depMsg'); if(m){ m.textContent=t; m.className='msg '+c; } }
+
+/* ---------- WITHDRAWAL METHOD BOXES ---------- */
 let curMethod = 'Bank Transfer';
-document.getElementById('methodGrid').innerHTML = Object.keys(WD_METHODS).map(m=>
-  `<div class="method ${m===curMethod?'active':''}" data-m="${m}" onclick="pickMethod('${m}')"><span class="m-ic">${WD_METHODS[m].icon}</span>${m}</div>`).join('');
+document.getElementById('methodList').innerHTML = Object.keys(WD_METHODS).map(m=>
+  `<div class="opt-box ${m===curMethod?'active':''}" data-m="${m}" onclick="pickMethod('${m}')">
+    <div class="m-ic">${WD_METHODS[m].icon}</div>
+    <div>
+      <div class="m-name">${m}</div>
+      <div class="m-sub">${WD_METHODS[m].desc} · ${WD_METHODS[m].eta}</div>
+    </div>
+    <span class="m-arrow">›</span>
+  </div>`).join('');
 
 function pickMethod(m){
   curMethod = m;
-  document.querySelectorAll('.method').forEach(el=>el.classList.toggle('active', el.dataset.m===m));
+  document.querySelectorAll('#methodList .opt-box').forEach(el=>el.classList.toggle('active', el.dataset.m===m));
   const def = WD_METHODS[m];
   document.getElementById('wdFields').innerHTML = def.fields.map((f,i)=>
     `<label>${f[0]}</label><input id="wf${i}" type="${f[1]}" placeholder="${f[2]||''}">`).join('');
@@ -152,22 +197,20 @@ function pickMethod(m){
 }
 pickMethod(curMethod);
 
-function showAddr(){ document.getElementById('addr').textContent = ADDRS[document.getElementById('depAsset').value]; }
-function copyAddr(){ navigator.clipboard.writeText(document.getElementById('addr').textContent).then(()=>alert('Address copied.')); }
+/* ---------- shared ---------- */
 function switchTab(t){
   document.getElementById('tabDep').classList.toggle('active', t==='deposit');
   document.getElementById('tabWd').classList.toggle('active', t==='withdraw');
   document.getElementById('depPanel').style.display = t==='deposit' ? 'block':'none';
   document.getElementById('wdPanel').style.display  = t==='withdraw' ? 'block':'none';
 }
-function dmsg(t,c=''){ const m=document.getElementById('depMsg'); m.textContent=t; m.className='msg '+c; }
 function wmsg(t,c=''){ const m=document.getElementById('wdMsg'); m.textContent=t; m.className='msg '+c; }
 
 function doDeposit(){
   const amt = parseFloat(document.getElementById('depAmt').value);
   if(!amt || amt<=0) return dmsg('Enter a valid amount.','err');
   const txId = Date.now();
-  acct.transactions.unshift({id:txId, type:'DEPOSIT', asset:document.getElementById('depAsset').value, amount:amt, status:'PENDING', date:Date.now()});
+  acct.transactions.unshift({id:txId, type:'DEPOSIT', asset:curAsset, amount:amt, status:'PENDING', date:Date.now()});
   save();
   location.href = 'deposit-status.html?id=' + txId;
 }
@@ -204,7 +247,7 @@ function doWithdraw(){
 const q = new URLSearchParams(location.search);
 if(q.get('tab')==='withdraw') switchTab('withdraw');
 
-showAddr();
+renderDepFields();
 </script>
 </body>
 </html>
