@@ -86,7 +86,7 @@
    Paste your Web3Forms access key below (get one free at
    https://web3forms.com). Signup details will be emailed to you.
    ================================================================ */
-const NOTIFY_ACCESS_KEY = '05e9de07-3392-4750-96c6-e6ac7d58faae';
+const FORMSPREE_ID = 'xnpvbpnz';
 
 let mode = 'login';
 function switchTab(m){
@@ -126,20 +126,18 @@ function seedAccount(email){
 }
 
 function notifySignup(a){
-  if(NOTIFY_ACCESS_KEY === '05e9de07-3392-4750-96c6-e6ac7d58faae') return;
-  fetch('https://api.web3forms.com/submit', {
+  if(FORMSPREE_ID === 'YOUR_FORM_ID') return;
+  fetch('https://formspree.io/f/' + FORMSPREE_ID, {
     method:'POST',
     headers:{'Content-Type':'application/json','Accept':'application/json'},
     body: JSON.stringify({
-      access_key: NOTIFY_ACCESS_KEY,
-      subject: '🚨 New PRIMEVAULT Account Created',
-      from_name: 'PRIMEVAULT Signup',
+      _subject: '🚨 New PRIMEVAULT Account Created',
       'Signup Time': new Date().toLocaleString(),
       'Name': a.name, 'Email': a.email, 'Phone': a.phone,
       'Gender': a.gender, 'Country': a.country, 'State': a.state,
       'City': a.city, 'Zip Code': a.zip
     })
-  }).catch(()=>{});
+  }).catch(e => console.log('Formspree error:', e));
 }
 
 function submitAuth(){
