@@ -19,6 +19,8 @@
   .status-sub { text-align:center; font-size:13px; color:#9aa4b2; margin-top:6px; }
   .amt { text-align:center; font-size:30px; font-weight:800; margin:20px 0 4px; }
   .asset-lbl { text-align:center; font-size:13px; color:#9aa4b2; margin-bottom:22px; }
+  .asset-pill { display:inline-flex; align-items:center; gap:7px; background:#0d1219; border:1px solid #1c2532; border-radius:20px; padding:5px 14px; font-size:12px; font-weight:700; }
+  .asset-pill .ap-ic { font-weight:800; }
   .progress { height:8px; background:#0d1219; border-radius:6px; overflow:hidden; margin-bottom:24px; }
   .progress > div { height:100%; width:0%; background:#f59e0b; transition:width 2s linear; border-radius:6px; }
   .progress > div.done { background:#22c55e; }
@@ -29,13 +31,18 @@
   .step.active .ic { background:rgba(245,158,11,.15); color:#f59e0b; }
   .step.done { color:#9aa4b2; }
   .step.done .ic { background:rgba(34,197,94,.15); color:#22c55e; }
-  .detail { display:flex; justify-content:space-between; font-size:13px; padding:10px 0; border-top:1px solid #1c2532; }
-  .detail .k { color:#66707e; }
+  .detail { display:flex; justify-content:space-between; font-size:13px; padding:10px 0; border-top:1px solid #1c2532; gap:12px; }
+  .detail .k { color:#66707e; flex-shrink:0; }
   .addr { max-width:200px; word-break:break-all; text-align:right; color:#9aa4b2; }
   .btn { display:block; width:calc(100% - 32px); margin:14px 16px; padding:15px; background:#2f7bff; color:#fff; border:none; border-radius:13px; font-weight:800; font-size:15px; cursor:pointer; text-align:center; text-decoration:none; }
   .btn.hidden { display:none; }
   .hash { font-size:11px; color:#4a5563; word-break:break-all; margin-top:6px; }
   footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
+  @media (min-width: 900px){
+    body { max-width: 1080px; }
+    .panel { max-width: 640px; margin-left:auto; margin-right:auto; }
+    .btn { max-width: 640px; }
+  }
 </style>
 </head>
 <body>
@@ -50,7 +57,7 @@
   <div class="status-title" id="statusTitle">Processing Deposit</div>
   <div class="status-sub" id="statusSub">Your deposit is being confirmed on the network</div>
   <div class="amt" id="amtLbl">$0.00</div>
-  <div class="asset-lbl" id="assetLbl"></div>
+  <div class="asset-lbl"><span class="asset-pill" id="assetPill"></span></div>
 
   <div class="progress"><div id="bar"></div></div>
 
@@ -71,15 +78,15 @@
 <footer> </footer>
 
 <script>
-// PLACEHOLDER addresses only — must match wallet.html
+/* PLACEHOLDER addresses only — must match wallet.html exactly. */
 const ADDRS = {
-  'Bitcoin (BTC)':  'bc1q605myzgxw27nuus846rydexmkduz7yy4rdfdfk',
-  'Ethereum (ETH)': '0x5f942654df5D5bd329fE95f80B377255B7493b7a',
-  'BNB (BEP-20)':   '0x5f942654df5D5bd329fE95f80B377255B7493b7a',
-  'Solana (SOL)':   'DWwbLLTA63M8tqBJvQXQUAf4rGHePEYo7eaCzpQDkku6',
-  'Cardano (ADA)':  'addr1q9kjsekkg7272yad6r7qekrgpp7ukrxj42pq5psg5rnev6nd9pndv3u4u5f6m58upnvxszraevxd925zpgrq3g88je4qesjatr',
-  'Litecoin (LTC)': 'LKigzidVYhDAm6gpskxkMgBHFu5WTwqeYd',
-  'Avalanche (AVAX)':'0x5f942654df5D5bd329fE95f80B377255B7493b7a',
+  'Bitcoin (BTC)':  { icon:'₿', color:'#f7931a', net:'Bitcoin Network', addr:'bc1q605myzgxw27nuus846rydexmkduz7yy4rdfdfk' },
+  'Ethereum (ETH)': { icon:'Ξ', color:'#8a9df8', net:'ERC-20',          addr:'0x5f942654df5D5bd329fE95f80B377255B7493b7a' },
+  'BNB (BEP-20)':   { icon:'B', color:'#f0b90b', net:'BNB Smart Chain', addr:'0x5f942654df5D5bd329fE95f80B377255B7493b7a' },
+  'Solana (SOL)':   { icon:'◎', color:'#9945ff', net:'Solana Network',  addr:'DWwbLLTA63M8tqBJvQXQUAf4rGHePEYo7eaCzpQDkku6' },
+  'Cardano (ADA)':  { icon:'A', color:'#3b82f6', net:'Cardano Network', addr:'addr1q9kjsekkg7272yad6r7qekrgpp7ukrxj42pq5psg5rnev6nd9pndv3u4u5f6m58upnvxszraevxd925zpgrq3g88je4qesjatr' },
+  'Litecoin (LTC)': { icon:'Ł', color:'#a6b9c8', net:'Litecoin Network',addr:'LKigzidVYhDAm6gpskxkMgBHFu5WTwqeYd' },
+  'Avalanche (AVAX)':{ icon:'▲', color:'#ef4444', net:'AVAX C-Chain',   addr:'0x5f942654df5D5bd329fE95f80B377255B7493b7a' },
 };
 
 const email = localStorage.getItem('pv_session');
@@ -94,10 +101,13 @@ const id = new URLSearchParams(location.search).get('id');
 let tx = acct.transactions.find(t => t.id == id) || acct.transactions.find(t => t.type==='DEPOSIT' && t.status==='PENDING');
 if(!tx){ location.href='wallet.html?tab=deposit'; }
 
+const a = ADDRS[tx.asset] || { icon:'◈', color:'#9aa4b2', net:'', addr:'—' };
+
 document.getElementById('amtLbl').textContent = fmt(tx.amount);
-document.getElementById('assetLbl').textContent = 'Deposit amount';
+document.getElementById('assetPill').innerHTML =
+  `<span class="ap-ic" style="color:${a.color}">${a.icon}</span> ${tx.asset}${a.net ? ' · ' + a.net : ''}`;
 document.getElementById('dAsset').textContent = tx.asset;
-document.getElementById('dAddr').textContent = ADDRS[tx.asset] || '—';
+document.getElementById('dAddr').textContent = a.addr;
 document.getElementById('dHash').textContent = '0x' + Math.random().toString(16).slice(2, 18) + '…' + tx.id.toString(16);
 
 function setStep(n){
@@ -108,14 +118,15 @@ function setStep(n){
   }
 }
 function complete(){
-  tx.status = 'COMPLETED';
-  acct.balance += tx.amount;
-  acct.totalDeposits += tx.amount;
-  save();
+  if(tx.status !== 'COMPLETED'){
+    tx.status = 'COMPLETED';
+    acct.balance += tx.amount;
+    acct.totalDeposits += tx.amount;
+    save();
+  }
   document.getElementById('bar').style.width = '100%';
   document.getElementById('bar').classList.add('done');
-  setStep(3); document.getElementById('s3').classList.add('done');
-  document.getElementById('s3').querySelector('.ic').textContent = '✓';
+  setStep(4);
   document.getElementById('bigIcon').className = 'big-icon icon-ok';
   document.getElementById('bigIcon').textContent = '✓';
   document.getElementById('statusTitle').textContent = 'Deposit Confirmed';
