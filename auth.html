@@ -6,36 +6,47 @@
 <title>Login — PRIMEVAULT Digital Capital</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-  body { background:#0a0e14; color:#e6e9ef; display:flex; min-height:100vh; align-items:center; justify-content:center; padding:20px; }
-  .box { width:100%; max-width:420px; background:#111722; border:1px solid #1c2532; border-radius:18px; padding:32px 28px; }
-  .logo { text-align:center; font-size:22px; font-weight:800; margin-bottom:6px; }
+  body { background:#0a0e14; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px;
+    background-image:radial-gradient(ellipse at 20% 0%, rgba(47,123,255,.12), transparent 50%),
+                     radial-gradient(ellipse at 80% 100%, rgba(34,197,94,.08), transparent 50%); }
+  .box { width:100%; max-width:440px; background:#111722; border:1px solid #1c2532; border-radius:22px; padding:36px 32px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  .logo { text-align:center; font-size:23px; font-weight:800; }
   .logo span { color:#2f7bff; }
-  .sub { text-align:center; color:#9aa4b2; font-size:13px; margin-bottom:22px; }
-  .tabs { display:flex; background:#0d1219; border-radius:10px; padding:4px; margin-bottom:22px; }
-  .tabs button { flex:1; padding:10px; border:none; background:transparent; color:#9aa4b2; font-weight:700; border-radius:8px; cursor:pointer; }
+  .welcome { text-align:center; margin:10px 0 4px; font-size:18px; font-weight:800; }
+  .welcome-sub { text-align:center; color:#9aa4b2; font-size:13px; margin-bottom:24px; }
+  .tabs { display:flex; background:#0d1219; border-radius:11px; padding:4px; margin-bottom:24px; }
+  .tabs button { flex:1; padding:11px; border:none; background:transparent; color:#9aa4b2; font-weight:700; font-size:14px; border-radius:8px; cursor:pointer; transition:.15s; }
   .tabs button.active { background:#2f7bff; color:#fff; }
-  label { display:block; font-size:13px; color:#9aa4b2; margin:13px 0 6px; }
-  input, select { width:100%; padding:12px 14px; background:#0d1219; border:1px solid #1c2532; border-radius:10px; color:#fff; font-size:14px; outline:none; }
+  label { display:block; font-size:13px; color:#9aa4b2; margin:14px 0 6px; }
+  input, select { width:100%; padding:13px 14px; background:#0d1219; border:1px solid #1c2532; border-radius:11px; color:#fff; font-size:14px; outline:none; transition:border-color .15s; }
   input:focus, select:focus { border-color:#2f7bff; }
   select option { background:#0d1219; }
   .row2 { display:flex; gap:10px; }
   .row2 > div { flex:1; }
-  .btn { width:100%; padding:13px; margin-top:22px; background:#2f7bff; color:#fff; border:none; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; }
+  /* password field + eye toggle */
+  .pw-wrap { position:relative; }
+  .pw-wrap input { padding-right:46px; }
+  .eye-btn { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:17px; padding:6px; color:#66707e; }
+  .eye-btn:hover { color:#e6e9ef; }
+  .btn { width:100%; padding:14px; margin-top:24px; background:#2f7bff; color:#fff; border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; transition:background .15s; }
   .btn:hover { background:#1f63d8; }
   .msg { margin-top:14px; font-size:13px; text-align:center; min-height:18px; }
   .err { color:#ef4444; } .ok { color:#22c55e; }
-  .demo-note { margin-top:18px; font-size:12px; color:#66707e; text-align:center; line-height:1.6; }
+  .demo-note { margin-top:20px; font-size:12px; color:#66707e; text-align:center; line-height:1.6; }
 </style>
 </head>
 <body>
 <div class="box">
   <div class="logo">PRIME<span>VAULT</span></div>
-  <div class="sub">Digital Capital — Forex & Crypto</div>
+  <div class="welcome" id="wTitle">Welcome back 👋</div>
+  <div class="welcome-sub" id="wSub">Sign in to your trading account</div>
+
   <div class="tabs">
     <button id="tabLogin" class="active" onclick="switchTab('login')">Sign In</button>
     <button id="tabReg" onclick="switchTab('register')">Create Account</button>
   </div>
 
+  <!-- REGISTER-ONLY FIELDS -->
   <div id="regFields" style="display:none">
     <label>Full Name</label><input id="name" placeholder="John Doe">
     <label>Phone Number</label><input id="phone" type="tel" placeholder="+1 555 000 0000">
@@ -74,18 +85,21 @@
     <label>Zip / Postal Code</label><input id="zip" placeholder="e.g. 90001">
   </div>
 
-  <label>Email</label><input id="email" type="email" placeholder="you@example.com">
-  <label>Password</label><input id="pass" type="password" placeholder="••••••••">
+  <label>Email Address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+  <div id="email2Wrap" style="display:none">
+    <label>Confirm Email Address</label><input id="email2" type="email" placeholder="Re-enter your email" onpaste="return false">
+  </div>
+  <label>Password</label>
+  <div class="pw-wrap">
+    <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button type="button" class="eye-btn" onclick="togglePw('pass', this)">👁️</button>
+  </div>
+
   <button class="btn" onclick="submitAuth()">Sign In</button>
   <div class="msg" id="msg"></div>
-  <div class="demo-note"> <br> </div>
+  <div class="demo-note"> </div>
 </div>
 <script>
-/* ================================================================
-   ★★★  EMAIL NOTIFICATION SETUP  ★★★
-   Paste your Web3Forms access key below (get one free at
-   https://web3forms.com). Signup details will be emailed to you.
-   ================================================================ */
 const FORMSPREE_ID = 'xnpvbpnz';
 
 let mode = 'login';
@@ -94,13 +108,24 @@ function switchTab(m){
   document.getElementById('tabLogin').classList.toggle('active', m==='login');
   document.getElementById('tabReg').classList.toggle('active', m==='register');
   document.getElementById('regFields').style.display = m==='register' ? 'block' : 'none';
+  document.getElementById('email2Wrap').style.display = m==='register' ? 'block' : 'none';
   document.querySelector('.btn').textContent = m==='register' ? 'Create Account' : 'Sign In';
+  document.getElementById('wTitle').textContent = m==='register' ? 'Create your account 🚀' : 'Welcome back 👋';
+  document.getElementById('wSub').textContent = m==='register' ? 'Join PRIMEVAULT Digital Capital' : 'Sign in to your trading account';
   msg('');
 }
 function msg(t, cls=''){ const m=document.getElementById('msg'); m.textContent=t; m.className='msg '+cls; }
 function val(id){ return document.getElementById(id).value.trim(); }
 
-/* ---- REMEMBER ME: prefill sign-in from last registered account ---- */
+/* show / hide password */
+function togglePw(id, btn){
+  const inp = document.getElementById(id);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁️';
+}
+
+/* prefill sign-in from last used account */
 (function prefill(){
   const saved = JSON.parse(localStorage.getItem('pv_lastlogin')||'null');
   if(saved){
@@ -147,13 +172,14 @@ function submitAuth(){
   let users = JSON.parse(localStorage.getItem('pv_users')||'{}');
   if(mode === 'register'){
     if(users[email]) return msg('Account already exists. Please sign in.', 'err');
+    // confirm email must match
+    if(val('email2').toLowerCase() !== email) return msg('Email addresses do not match.', 'err');
     const req = ['name','phone','gender','country','state','city','zip'];
     for(const f of req){ if(!val(f)) return msg('Please fill in all registration fields.', 'err'); }
     const acct = seedAccount(email);
     users[email] = { pass: btoa(pass) };
     localStorage.setItem('pv_users', JSON.stringify(users));
     localStorage.setItem('pv_acct_'+email, JSON.stringify(acct));
-    // ← save credentials so sign-in is pre-filled next time (this browser)
     localStorage.setItem('pv_lastlogin', JSON.stringify({email, pass: btoa(pass)}));
     notifySignup(acct);
   } else {
