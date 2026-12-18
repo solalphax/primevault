@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — PRIMEVAULT Digital Capital</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:#0a0e14; color:#e6e9ef; max-width:1080px; margin:0 auto; min-height:100vh; padding:20px 16px 40px; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:6px 4px 18px; }
+  .topbar h1 { font-size:19px; }
+  .topbar h1 span { color:#2f7bff; }
+  .lock-btn { margin-left:auto; background:#1c2532; border:none; color:#9aa4b2; padding:9px 16px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer; }
+  .lock-wrap { max-width:380px; margin:12vh auto 0; background:#111722; border:1px solid #1c2532; border-radius:18px; padding:36px 30px; text-align:center; }
+  .lock-ic { width:64px; height:64px; border-radius:50%; background:rgba(47,123,255,.12); color:#2f7bff; font-size:28px; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
+  .lock-wrap h2 { font-size:17px; margin-bottom:6px; }
+  .lock-wrap p { font-size:12px; color:#9aa4b2; margin-bottom:20px; }
+  .lock-wrap input { width:100%; padding:13px; background:#0d1219; border:1px solid #1c2532; border-radius:10px; color:#fff; font-size:14px; outline:none; text-align:center; letter-spacing:2px; }
+  .lock-wrap button { width:100%; margin-top:14px; padding:13px; background:#2f7bff; color:#fff; border:none; border-radius:10px; font-weight:800; cursor:pointer; }
+  .lock-err { color:#ef4444; font-size:12px; margin-top:10px; min-height:16px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:18px; }
+  .stat { background:#111722; border:1px solid #1c2532; border-radius:14px; padding:16px; }
+  .stat .k { font-size:11px; color:#66707e; letter-spacing:.5px; }
+  .stat .v { font-size:20px; font-weight:800; margin-top:5px; }
+  .search { width:100%; padding:13px 16px; background:#111722; border:1px solid #1c2532; border-radius:12px; color:#fff; font-size:14px; outline:none; margin-bottom:16px; }
+  .search:focus { border-color:#2f7bff; }
+  .user { background:#111722; border:1px solid #1c2532; border-radius:16px; margin-bottom:12px; overflow:hidden; }
+  .u-head { display:flex; align-items:center; gap:14px; padding:16px; cursor:pointer; }
+  .u-av { width:44px; height:44px; border-radius:50%; background:#2f7bff; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+  .u-name { font-weight:800; font-size:15px; }
+  .u-sub { font-size:12px; color:#66707e; margin-top:3px; }
+  .u-badges { margin-left:auto; text-align:right; flex-shrink:0; }
+  .u-bal { font-size:14px; font-weight:800; }
+  .u-chip { display:inline-block; font-size:10px; background:#1c2532; color:#9aa4b2; padding:2px 8px; border-radius:5px; margin-top:4px; }
+  .u-body { display:none; border-top:1px solid #1c2532; padding:16px; }
+  .user.open .u-body { display:block; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin-bottom:14px; }
+  .fld { font-size:12px; }
+  .fld .k { color:#66707e; }
+  .fld .v { font-weight:700; margin-top:2px; }
+  .bal-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .bal-pill { background:#0d1219; border:1px solid #1c2532; border-radius:10px; padding:9px 13px; font-size:12px; }
+  .bal-pill b { display:block; font-size:14px; margin-top:2px; }
+  .u-actions { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .u-actions button { flex:1; min-width:130px; padding:11px; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
+  .btn-edit { background:rgba(47,123,255,.15); color:#2f7bff; }
+  .btn-tx { background:#1c2532; color:#e6e9ef; }
+  .btn-pw { background:rgba(245,158,11,.15); color:#f59e0b; }
+  .btn-del { background:rgba(239,68,68,.12); color:#ef4444; }
+  .tx-mini { background:#0d1219; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:12px; display:flex; justify-content:space-between; }
+  .tx-mini .st { font-weight:700; }
+  .empty { text-align:center; color:#4a5563; font-size:13px; padding:40px; }
+  /* MODAL */
+  .modal-ov { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
+  .modal-ov.show { display:flex; }
+  .modal { width:100%; max-width:400px; background:#111722; border:1px solid #1c2532; border-radius:18px; padding:24px 20px; max-height:90vh; overflow-y:auto; }
+  .modal h3 { font-size:16px; margin-bottom:4px; }
+  .modal .m-sub { font-size:12px; color:#66707e; margin-bottom:16px; }
+  .modal label { display:block; font-size:12px; color:#9aa4b2; margin:12px 0 5px; }
+  .modal input, .modal select { width:100%; background:#0d1219; border:1px solid #1c2532; border-radius:10px; padding:11px; color:#fff; font-size:14px; outline:none; }
+  .modal .row { display:flex; gap:10px; margin-top:18px; }
+  .modal .row button { flex:1; padding:12px; border:none; border-radius:10px; font-weight:700; cursor:pointer; }
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(16px); background:#22c55e; color:#fff; padding:12px 22px; border-radius:12px; font-size:13px; font-weight:700; opacity:0; transition:.3s; z-index:200; pointer-events:none; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  footer { text-align:center; color:#4a5563; font-size:11px; padding:18px 0 4px; }
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="lock-wrap">
+    <div class="lock-ic">🛡️</div>
+    <h2>Admin Access</h2>
+    <p>Enter the admin passcode to view registered accounts</p>
+    <input id="pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')unlock()">
+    <button onclick="unlock()">Unlock Panel</button>
+    <div class="lock-err" id="lockErr"></div>
+  </div>
+</div>
+
+<div id="panel" style="display:none">
+  <div class="topbar">
+    <h1>PRIME<span>VAULT</span> Admin</h1>
+    <button class="lock-btn" onclick="lock()">🔒 Lock</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <input class="search" id="search" placeholder="🔍 Search by name, email, phone or country…" oninput="render()">
+  <div id="users"></div>
+</div>
+
+<div class="modal-ov" id="modalOv" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div id="toast"></div>
+
+<footer> </footer>
+
+<script>
+/* ★★★ ADMIN PASSCODE — change this to a long, unique one ★★★ */
+const ADMIN_PASS = 'VaultPrime77$$';
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+let toastTimer;
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400); }
+
+function unlock(){
+  if($('pw').value === ADMIN_PASS){
+    sessionStorage.setItem('pv_admin_ok','1');
+    showPanel();
+  } else $('lockErr').textContent = 'Incorrect passcode';
+}
+function lock(){ sessionStorage.removeItem('pv_admin_ok'); location.reload(); }
+function showPanel(){ $('lockScreen').style.display='none'; $('panel').style.display='block'; render(); }
+if(sessionStorage.getItem('pv_admin_ok')) showPanel();
+
+function allUsers(){
+  const out = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k.startsWith('pv_acct_')) out.push(JSON.parse(localStorage.getItem(k)));
+  }
+  return out.sort((a,b)=> new Date(b.joined||0) - new Date(a.joined||0));
+}
+const acctKey = e => 'pv_acct_' + e;
+
+function render(){
+  const users = allUsers();
+  const q = $('search').value.trim().toLowerCase();
+  const sum = f => users.reduce((s,u)=>s+(u[f]||0),0);
+  $('stats').innerHTML = `
+    <div class="stat"><div class="k">REGISTERED USERS</div><div class="v">${users.length}</div></div>
+    <div class="stat"><div class="k">TOTAL DEPOSITS</div><div class="v">${fmt(sum('totalDeposits'))}</div></div>
+    <div class="stat"><div class="k">TOTAL PROFIT</div><div class="v" style="color:#22c55e">${fmt(sum('totalProfit'))}</div></div>
+    <div class="stat"><div class="k">TOTAL WITHDRAWALS</div><div class="v" style="color:#ef4444">${fmt(sum('totalWithdrawals'))}</div></div>`;
+
+  const list = users.filter(u => !q || (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)
+    || (u.phone||'').includes(q) || (u.country||'').toLowerCase().includes(q));
+  if(!list.length){ $('users').innerHTML = '<div class="empty">No accounts found</div>'; return; }
+
+  $('users').innerHTML = list.map((u,i)=>`
+    <div class="user" id="u${i}">
+      <div class="u-head" onclick="$('u${i}').classList.toggle('open')">
+        <div class="u-av">${(u.name||'?')[0].toUpperCase()}</div>
+        <div>
+          <div class="u-name">${u.name||'Trader'}</div>
+          <div class="u-sub">${u.email} · ${u.country||'—'}</div>
+        </div>
+        <div class="u-badges">
+          <div class="u-bal">${fmt((u.totalDeposits||0)+(u.totalProfit||0)+(u.referralBonus||0)-(u.totalWithdrawals||0))}</div>
+          <span class="u-chip">${(u.transactions||[]).length} transactions</span>
+        </div>
+      </div>
+      <div class="u-body">
+        <div class="grid2">
+          <div class="fld"><div class="k">Email</div><div class="v">${u.email}</div></div>
+          <div class="fld"><div class="k">Phone</div><div class="v">${u.phone||'—'}</div></div>
+          <div class="fld"><div class="k">Gender</div><div class="v">${u.gender||'—'}</div></div>
+          <div class="fld"><div class="k">Joined</div><div class="v">${u.joined ? new Date(u.joined).toLocaleDateString() : '—'}</div></div>
+          <div class="fld"><div class="k">State</div><div class="v">${u.state||'—'}</div></div>
+          <div class="fld"><div class="k">City / Zip</div><div class="v">${(u.city||'—')}${u.zip ? ' · '+u.zip : ''}</div></div>
+        </div>
+        <div class="bal-row">
+          <div class="bal-pill">Deposits<b>${fmt(u.totalDeposits||0)}</b></div>
+          <div class="bal-pill">Profit<b style="color:#22c55e">${fmt(u.totalProfit||0)}</b></div>
+          <div class="bal-pill">Referral<b>${fmt(u.referralBonus||0)}</b></div>
+          <div class="bal-pill">Withdrawn<b style="color:#ef4444">${fmt(u.totalWithdrawals||0)}</b></div>
+          <div class="bal-pill">Open Positions<b>${(u.positions||[]).length}</b></div>
+        </div>
+        <div class="u-actions">
+          <button class="btn-edit" onclick="openEdit('${u.email}')">✏️ Edit Account</button>
+          <button class="btn-tx" onclick="openAddTx('${u.email}')">➕ Add Transaction</button>
+          <button class="btn-pw" onclick="resetPw('${u.email}')">🔑 Reset Password</button>
+          <button class="btn-del" onclick="delUser('${u.email}')">🗑️ Delete</button>
+        </div>
+        <div id="tx-${u.email}"></div>
+        <button class="btn-tx" style="width:100%" onclick="toggleTx('${u.email}', this)">🧾 Show Transactions</button>
+      </div>
+    </div>`).join('');
+  // pre-render tx lists hidden
+  list.forEach(u => loadTx(u.email));
+}
+
+function loadTx(email){
+  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  $('tx-'+email).innerHTML = (a.transactions||[]).slice(0,20).map(t=>
+    `<div class="tx-mini"><span>${t.type} · ${t.asset}</span><span>${t.amount>=0?'+':''}${fmt(t.amount)} · ${t.status}</span></div>`
+  ).join('') || '<div class="tx-mini"><span>No transactions</span></div>';
+  $('tx-'+email).style.display = 'none';
+}
+function toggleTx(email, btn){
+  const box = $('tx-'+email);
+  const show = box.style.display === 'none';
+  box.style.display = show ? 'block' : 'none';
+  btn.textContent = show ? '🧾 Hide Transactions' : '🧾 Show Transactions';
+}
+
+/* ---- EDIT ACCOUNT ---- */
+function openEdit(email){
+  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  $('modalBox').innerHTML = `
+    <h3>Edit Account</h3>
+    <div class="m-sub">${a.name} · ${email}</div>
+    <label>Full Name</label><input id="eName" value="${a.name||''}">
+    <label>Total Deposits ($)</label><input id="eDep" type="number" value="${a.totalDeposits||0}">
+    <label>Total Profit ($)</label><input id="ePnl" type="number" value="${a.totalProfit||0}">
+    <label>Referral Bonus ($)</label><input id="eRef" type="number" value="${a.referralBonus||0}">
+    <label>Total Withdrawals ($)</label><input id="eWd" type="number" value="${a.totalWithdrawals||0}">
+    <div class="m-sub" style="margin-top:10px">Balance auto-recalculates: deposits + profit + referral − withdrawals</div>
+    <div class="row">
+      <button style="background:#1c2532;color:#e6e9ef" onclick="closeModal()">Cancel</button>
+      <button style="background:#2f7bff;color:#fff" onclick="saveEdit('${email}')">Save Changes</button>
+    </div>`;
+  $('modalOv').classList.add('show');
+}
+function saveEdit(email){
+  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  a.name = $('eName').value.trim() || a.name;
+  a.totalDeposits = parseFloat($('eDep').value)||0;
+  a.totalProfit   = parseFloat($('ePnl').value)||0;
+  a.referralBonus = parseFloat($('eRef').value)||0;
+  a.totalWithdrawals = parseFloat($('eWd').value)||0;
+  a.balance = a.totalDeposits + a.totalProfit + a.referralBonus - a.totalWithdrawals;
+  localStorage.setItem(acctKey(email), JSON.stringify(a));
+  closeModal(); toast('Account updated'); render();
+}
+
+/* ---- ADD MANUAL TRANSACTION ---- */
+function openAddTx(email){
+  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  $('modalBox').innerHTML = `
+    <h3>Add Transaction</h3>
+    <div class="m-sub">${a.name} · ${email}</div>
+    <label>Type</label>
+    <select id="tType">
+      <option>DEPOSIT</option><option>WITHDRAW</option>
+      <option>PROFIT CREDIT</option><option>BONUS</option><option>FEE</option>
+    </select>
+    <label>Amount ($)</label><input id="tAmt" type="number" placeholder="e.g. 500">
+    <label>Note / Asset</label><input id="tAsset" placeholder="e.g. Bitcoin (BTC) / Admin adjustment">
+    <div class="row">
+      <button style="background:#1c2532;color:#e6e9ef" onclick="closeModal()">Cancel</button>
+      <button style="background:#2f7bff;color:#fff" onclick="saveTx('${email}')">Add</button>
+    </div>`;
+  $('modalOv').classList.add('show');
+}
+function saveTx(email){
+  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  const amt = parseFloat($('tAmt').value);
+  if(!amt || amt<=0) return toast('Enter a valid amount');
+  const type = $('tType').value, asset = $('tAsset').value.trim() || 'ADMIN';
+  a.transactions = a.transactions || [];
+  a.transactions.unshift({id:Date.now(), type, asset, amount:amt, status:'COMPLETED', date:Date.now()});
+  if(type==='DEPOSIT'){ a.totalDeposits+=amt; a.balance+=amt; }
+  else if(type==='WITHDRAW'){ a.totalWithdrawals+=amt; a.balance-=amt; }
+  else if(type==='PROFIT CREDIT'||type==='BONUS'){ a.totalProfit+=amt; a.balance+=amt; }
+  else if(type==='FEE'){ a.balance-=amt; }
+  localStorage.setItem(acctKey(email), JSON.stringify(a));
+  closeModal(); toast('Transaction added'); render();
+}
+
+/* ---- RESET PASSWORD ---- */
+function resetPw(email){
+  const p1 = prompt('New password for ' + email + ' (min 6 chars):');
+  if(p1 === null) return;
+  if(p1.length < 6) return toast('Password must be 6+ characters');
+  const p2 = prompt('Repeat new password:');
+  if(p1 !== p2) return toast('Passwords do not match');
+  const users = JSON.parse(localStorage.getItem('pv_users')||'{}');
+  if(users[email]){ users[email].pass = btoa(p1); localStorage.setItem('pv_users', JSON.stringify(users)); }
+  toast('Password reset for ' + email);
+}
+
+/* ---- DELETE ACCOUNT ---- */
+function delUser(email){
+  if(!confirm('Delete ' + email + ' and ALL their data? This cannot be undone.')) return;
+  localStorage.removeItem(acctKey(email));
+  const users = JSON.parse(localStorage.getItem('pv_users')||'{}');
+  delete users[email];
+  localStorage.setItem('pv_users', JSON.stringify(users));
+  toast('Account deleted'); render();
+}
+
+function closeModal(){ $('modalOv').classList.remove('show'); }
+</script>
+</body>
+</html>
