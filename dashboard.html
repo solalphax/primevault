@@ -81,6 +81,14 @@
   .bottom-nav a.active { color:#2f7bff; }
   .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
   footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
+  .sync-badge { font-size:9px; font-weight:800; padding:2px 8px; border-radius:10px; background:rgba(34,197,94,.15); color:#22c55e; margin-left:8px; }
+  @media (min-width: 900px){
+    body { max-width: 1080px; }
+    .bottom-nav { max-width: 1080px; }
+    .stats { grid-template-columns: repeat(4,1fr); max-width:900px; margin-left:auto; margin-right:auto; }
+    .snap { grid-template-columns: repeat(4,1fr); max-width:900px; margin-left:auto; margin-right:auto; }
+    .order-card, .wallet-card, .balance-card { max-width:720px; margin-left:auto; margin-right:auto; }
+  }
 </style>
 </head>
 <body>
@@ -104,6 +112,7 @@
     <a href="transactions.html"><span class="l-ic">🧾</span>Transaction History</a>
     <a href="profile.html"><span class="l-ic">👤</span>Profile &amp; Settings</a>
     <a href="profile.html#verification"><span class="l-ic">🛡️</span>Verification Center</a>
+    <a href="admin.html"><span class="l-ic">🛡️</span>Admin Panel</a>
     <a href="index.html"><span class="l-ic">🌐</span>Visit Website</a>
   </div>
   <div class="sm-foot"><div class="sm-logout" onclick="logout()">⏻&nbsp; Log Out</div></div>
@@ -111,7 +120,7 @@
 
 <div class="topbar">
   <button class="icon-btn" onclick="toggleMenu(true)">☰</button>
-  <div>
+  <div style="display:flex;align-items:center">
     <button class="icon-btn" onclick="location.href='transactions.html'">🔔<span class="dot"></span></button>
     <span class="avatar" onclick="location.href='profile.html'">P</span>
   </div>
@@ -119,7 +128,7 @@
 
 <div class="greet">
   <div class="hi" id="greetHi">Welcome back</div>
-  <div class="sub">Here's your portfolio overview</div>
+  <div class="sub">Here's your portfolio overview <span class="sync-badge" id="syncBadge" style="display:none">● SYNCED</span></div>
 </div>
 
 <div class="tick-strip"><div class="tick-inner" id="ticker"></div></div>
@@ -195,41 +204,62 @@
 
 <footer> </footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
+const firebaseConfig = {
+    apiKey: "AIzaSyC8us9_sj9Jgzg5KldcSF_AUNLXZQm2GVk",
+    authDomain: "primevault-d2936.firebaseapp.com",
+    databaseURL: "https://primevault-d2936-default-rtdb.firebaseio.com",
+    projectId: "primevault-d2936",
+    storageBucket: "primevault-d2936.firebasestorage.app",
+    messagingSenderId: "523536474133",
+    appId: "1:523536474133:web:c4f34e817113034129ee1c"
+  };
+try { firebase.initializeApp(firebaseConfig); } catch(e){}
+
 /* ============================================================
    ★★★  EDIT YOUR FIGURES HERE  ★★★
-   All starting figures are $0.00. Edit any number, save, then
-   reload the page once — applied automatically. If you edit
-   again later, bump the version in cfgKey below (v2 → v3…).
-   ============================================================ */
+   (bump cfgKey version below to re-apply)  */
 const CONFIG = {
-  TOTAL_DEPOSITS: 0.00,     // ← TOTAL DEPOSITS box
-  TOTAL_PROFIT:   0.00,     // ← TOTAL PROFIT box
-  REFERRAL_BONUS: 0.00,     // ← REFERRAL BONUS box
-  PROFIT_TICK_MIN: 0.02,    // simulator: smallest auto-profit added every 4s
-  PROFIT_TICK_MAX: 0.09,    // simulator: largest auto-profit added every 4s
+  TOTAL_DEPOSITS: 0.00,
+  TOTAL_PROFIT:   0.00,
+  REFERRAL_BONUS: 0.00,
 };
 
 const email = localStorage.getItem('pv_session');
 if(!email) location.href = 'auth.html';
 const KEY = 'pv_acct_' + email;
-let acct = JSON.parse(localStorage.getItem(KEY));
-if(!acct){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
+let acct = JSON.parse(localStorage.getItem(KEY)) || { email, name:'Trader', balance:0, totalDeposits:0, totalProfit:0, referralBonus:0, totalWithdrawals:0, positions:[], transactions:[] };
+const cloudRef = () => firebase.database().ref('accounts/' + email.replace(/[.@]/g,'_'));
 
-const cfgKey = 'pv_cfg_applied_v2_' + email;   // ← bump v2 to v3, v4… if you edit CONFIG again
+function save(){ acct.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(acct)); }
+function cloudSave(){ try{ cloudRef().set(JSON.parse(JSON.stringify(acct))); document.getElementById('syncBadge').style.display='inline-block'; }catch(e){} }
+
+/* live cloud listener — admin edits appear on this device automatically */
+function startCloud(){
+  try{
+    cloudRef().on('value', s=>{
+      const v = s.val();
+      if(!v) return;
+      if(v.suspended){ localStorage.removeItem('pv_session'); location.href='auth.html'; return; }
+      if(!acct.updated || v.updated >= acct.updated){ acct = v; localStorage.setItem(KEY, JSON.stringify(acct)); document.getElementById('syncBadge').style.display='inline-block'; render(); }
+    });
+  }catch(e){}
+}
+
+/* apply CONFIG once (bump version to re-apply) */
+const cfgKey = 'pv_cfg_applied_v3_' + email;
 if(!localStorage.getItem(cfgKey)){
   acct.totalDeposits = CONFIG.TOTAL_DEPOSITS;
   acct.totalProfit   = CONFIG.TOTAL_PROFIT;
   acct.referralBonus = CONFIG.REFERRAL_BONUS;
   acct.balance = CONFIG.TOTAL_DEPOSITS + CONFIG.TOTAL_PROFIT + CONFIG.REFERRAL_BONUS - acct.totalWithdrawals;
-  localStorage.setItem(KEY, JSON.stringify(acct));
-  localStorage.setItem(cfgKey, '1');
-  location.reload();
+  save(); localStorage.setItem(cfgKey,'1');
 }
 
 let prices = JSON.parse(localStorage.getItem('pv_prices')||'[]');
 const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-const save = () => localStorage.setItem(KEY, JSON.stringify(acct));
 
 (function(){
   const h = new Date().getHours();
@@ -258,7 +288,7 @@ function renderTicker(){
     `<span><b>${a.sym}</b> $${a.p.toLocaleString()} <span class="${a.chg>=0?'up':'down'}">${a.chg>=0?'▲':'▼'}${Math.abs(a.chg||0).toFixed(2)}%</span></span>`).join('');
 }
 function render(){
-  const upl = acct.positions.reduce((s,p)=>s+pnlOf(p),0);
+  const upl = (acct.positions||[]).reduce((s,p)=>s+pnlOf(p),0);
   document.getElementById('vEq').textContent = fmt(equity() + upl);
   const plEl = document.getElementById('vPL');
   plEl.textContent = (upl>=0?'+':'') + fmt(upl);
@@ -268,8 +298,7 @@ function render(){
   document.getElementById('vRef').textContent = fmt(acct.referralBonus);
   document.getElementById('vWd').textContent = fmt(acct.totalWithdrawals);
   renderTicker();
-
-  const txs = acct.transactions.slice(0,3);
+  const txs = (acct.transactions||[]).slice(0,3);
   document.getElementById('recentTx').innerHTML = txs.length ? txs.map(t=>{
     const st = (t.status==='COMPLETED'||t.status==='EXECUTED'||t.status==='CREDITED') ? 'st-ok' : t.status==='LOSS' ? 'st-loss' : 'st-pend';
     return `<div class="tx" onclick="location.href='transactions.html'">
@@ -279,28 +308,20 @@ function render(){
   }).join('') : '<div class="tx"><div class="t-sub">No activity yet</div></div>';
 }
 
-let tickCount = 0, profitBuffer = 0;
+/* engine: completes stale deposits only — NO profit accrual (admin-controlled) */
 setInterval(()=>{
   let changed = false;
-  acct.transactions.forEach(t=>{
+  (acct.transactions||[]).forEach(t=>{
     if(t.type==='DEPOSIT' && t.status==='PENDING' && Date.now()-t.date > 30000){
       t.status='COMPLETED'; acct.totalDeposits+=t.amount; acct.balance+=t.amount; changed=true;
     }
   });
-  const d = +(CONFIG.PROFIT_TICK_MIN + Math.random()*(CONFIG.PROFIT_TICK_MAX-CONFIG.PROFIT_TICK_MIN)).toFixed(2);
-  acct.totalProfit = +(acct.totalProfit + d).toFixed(2);
-  acct.balance = +(acct.balance + d).toFixed(2);
-  profitBuffer = +(profitBuffer + d).toFixed(2);
-  changed = true;
-  if(++tickCount >= 15 && profitBuffer > 0){
-    acct.transactions.unshift({type:'PROFIT CREDIT', asset:'AUTO-YIELD', amount:+profitBuffer, status:'CREDITED', date:Date.now()});
-    tickCount = 0; profitBuffer = 0;
-  }
-  if(changed) save();
+  if(changed){ save(); cloudSave(); }
   render();
 }, 4000);
 
 setInterval(()=>{ prices = JSON.parse(localStorage.getItem('pv_prices')||'[]'); render(); }, 2500);
+startCloud();
 render();
 </script>
 </body>
