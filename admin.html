@@ -7,9 +7,9 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
   body { background:#0a0e14; color:#e6e9ef; max-width:1080px; margin:0 auto; min-height:100vh; padding:20px 16px 40px; }
-  .topbar { display:flex; align-items:center; gap:12px; padding:6px 4px 18px; }
-  .topbar h1 { font-size:19px; }
-  .topbar h1 span { color:#2f7bff; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:6px 4px 18px; flex-wrap:wrap; }
+  .topbar h1 { font-size:19px; } .topbar h1 span { color:#2f7bff; }
+  .src-badge { font-size:10px; font-weight:800; padding:4px 10px; border-radius:6px; background:rgba(34,197,94,.15); color:#22c55e; }
   .lock-btn { margin-left:auto; background:#1c2532; border:none; color:#9aa4b2; padding:9px 16px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer; }
   .lock-wrap { max-width:380px; margin:12vh auto 0; background:#111722; border:1px solid #1c2532; border-radius:18px; padding:36px 30px; text-align:center; }
   .lock-ic { width:64px; height:64px; border-radius:50%; background:rgba(47,123,255,.12); color:#2f7bff; font-size:28px; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
@@ -35,9 +35,7 @@
   .u-body { display:none; border-top:1px solid #1c2532; padding:16px; }
   .user.open .u-body { display:block; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin-bottom:14px; }
-  .fld { font-size:12px; }
-  .fld .k { color:#66707e; }
-  .fld .v { font-weight:700; margin-top:2px; }
+  .fld { font-size:12px; } .fld .k { color:#66707e; } .fld .v { font-weight:700; margin-top:2px; }
   .bal-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
   .bal-pill { background:#0d1219; border:1px solid #1c2532; border-radius:10px; padding:9px 13px; font-size:12px; }
   .bal-pill b { display:block; font-size:14px; margin-top:2px; }
@@ -45,12 +43,9 @@
   .u-actions button { flex:1; min-width:130px; padding:11px; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
   .btn-edit { background:rgba(47,123,255,.15); color:#2f7bff; }
   .btn-tx { background:#1c2532; color:#e6e9ef; }
-  .btn-pw { background:rgba(245,158,11,.15); color:#f59e0b; }
   .btn-del { background:rgba(239,68,68,.12); color:#ef4444; }
   .tx-mini { background:#0d1219; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:12px; display:flex; justify-content:space-between; }
-  .tx-mini .st { font-weight:700; }
   .empty { text-align:center; color:#4a5563; font-size:13px; padding:40px; }
-  /* MODAL */
   .modal-ov { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
   .modal-ov.show { display:flex; }
   .modal { width:100%; max-width:400px; background:#111722; border:1px solid #1c2532; border-radius:18px; padding:24px 20px; max-height:90vh; overflow-y:auto; }
@@ -71,7 +66,7 @@
   <div class="lock-wrap">
     <div class="lock-ic">🛡️</div>
     <h2>Admin Access</h2>
-    <p>Enter the admin passcode to view registered accounts</p>
+    <p>Enter the admin passcode to manage all accounts</p>
     <input id="pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')unlock()">
     <button onclick="unlock()">Unlock Panel</button>
     <div class="lock-err" id="lockErr"></div>
@@ -81,6 +76,7 @@
 <div id="panel" style="display:none">
   <div class="topbar">
     <h1>PRIME<span>VAULT</span> Admin</h1>
+    <span class="src-badge" id="srcBadge">● CONNECTING…</span>
     <button class="lock-btn" onclick="lock()">🔒 Lock</button>
   </div>
   <div class="stats" id="stats"></div>
@@ -93,41 +89,54 @@
 </div>
 
 <div id="toast"></div>
-
 <footer> </footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
-/* ★★★ ADMIN PASSCODE — change this to a long, unique one ★★★ */
-const ADMIN_PASS = 'VaultPrime77$$';
+const firebaseConfig = {
+    apiKey: "AIzaSyC8us9_sj9Jgzg5KldcSF_AUNLXZQm2GVk",
+    authDomain: "primevault-d2936.firebaseapp.com",
+    databaseURL: "https://primevault-d2936-default-rtdb.firebaseio.com",
+    projectId: "primevault-d2936",
+    storageBucket: "primevault-d2936.firebasestorage.app",
+    messagingSenderId: "523536474133",
+    appId: "1:523536474133:web:c4f34e817113034129ee1c"
+  };
+
+/* ★★★ ADMIN PASSCODE — change this ★★★ */
+const ADMIN_PASS = 'primevault2026';
 
 const $ = id => document.getElementById(id);
 const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-let toastTimer;
+let toastTimer, users = [];
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400); }
 
-function unlock(){
-  if($('pw').value === ADMIN_PASS){
-    sessionStorage.setItem('pv_admin_ok','1');
-    showPanel();
-  } else $('lockErr').textContent = 'Incorrect passcode';
-}
+function unlock(){ if($('pw').value === ADMIN_PASS){ sessionStorage.setItem('pv_admin_ok','1'); showPanel(); } else $('lockErr').textContent='Incorrect passcode'; }
 function lock(){ sessionStorage.removeItem('pv_admin_ok'); location.reload(); }
-function showPanel(){ $('lockScreen').style.display='none'; $('panel').style.display='block'; render(); }
+function showPanel(){ $('lockScreen').style.display='none'; $('panel').style.display='block'; initCloud(); }
 if(sessionStorage.getItem('pv_admin_ok')) showPanel();
 
-function allUsers(){
-  const out = [];
-  for(let i=0;i<localStorage.length;i++){
-    const k = localStorage.key(i);
-    if(k.startsWith('pv_acct_')) out.push(JSON.parse(localStorage.getItem(k)));
+function node(email){ return email.replace(/[.@]/g,'_'); }
+function saveUser(u){ u.updated = Date.now(); firebase.database().ref('accounts/' + node(u.email)).set(u); }
+
+function initCloud(){
+  try{
+    firebase.initializeApp(firebaseConfig);
+    firebase.database().ref('accounts').on('value', snap => {
+      users = Object.values(snap.val()||{});
+      $('srcBadge').textContent = '● LIVE — all devices (' + users.length + ')';
+      render();
+    });
+  }catch(e){
+    $('srcBadge').textContent = '○ CONFIG ERROR — check console';
+    $('srcBadge').style.color = '#f59e0b';
   }
-  return out.sort((a,b)=> new Date(b.joined||0) - new Date(a.joined||0));
 }
-const acctKey = e => 'pv_acct_' + e;
 
 function render(){
-  const users = allUsers();
-  const q = $('search').value.trim().toLowerCase();
+  if($('panel').style.display === 'none') return;
+  const q = ($('search').value||'').trim().toLowerCase();
   const sum = f => users.reduce((s,u)=>s+(u[f]||0),0);
   $('stats').innerHTML = `
     <div class="stat"><div class="k">REGISTERED USERS</div><div class="v">${users.length}</div></div>
@@ -137,7 +146,7 @@ function render(){
 
   const list = users.filter(u => !q || (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)
     || (u.phone||'').includes(q) || (u.country||'').toLowerCase().includes(q));
-  if(!list.length){ $('users').innerHTML = '<div class="empty">No accounts found</div>'; return; }
+  if(!list.length){ $('users').innerHTML = '<div class="empty">No accounts yet — they appear here as people sign up from any device</div>'; return; }
 
   $('users').innerHTML = list.map((u,i)=>`
     <div class="user" id="u${i}">
@@ -160,78 +169,60 @@ function render(){
           <div class="fld"><div class="k">Joined</div><div class="v">${u.joined ? new Date(u.joined).toLocaleDateString() : '—'}</div></div>
           <div class="fld"><div class="k">State</div><div class="v">${u.state||'—'}</div></div>
           <div class="fld"><div class="k">City / Zip</div><div class="v">${(u.city||'—')}${u.zip ? ' · '+u.zip : ''}</div></div>
+          <div class="fld"><div class="k">Open Positions</div><div class="v">${(u.positions||[]).length}</div></div>
+          <div class="fld"><div class="k">Last Active</div><div class="v">${u.updated ? new Date(u.updated).toLocaleString() : '—'}</div></div>
         </div>
         <div class="bal-row">
           <div class="bal-pill">Deposits<b>${fmt(u.totalDeposits||0)}</b></div>
           <div class="bal-pill">Profit<b style="color:#22c55e">${fmt(u.totalProfit||0)}</b></div>
           <div class="bal-pill">Referral<b>${fmt(u.referralBonus||0)}</b></div>
           <div class="bal-pill">Withdrawn<b style="color:#ef4444">${fmt(u.totalWithdrawals||0)}</b></div>
-          <div class="bal-pill">Open Positions<b>${(u.positions||[]).length}</b></div>
         </div>
         <div class="u-actions">
           <button class="btn-edit" onclick="openEdit('${u.email}')">✏️ Edit Account</button>
           <button class="btn-tx" onclick="openAddTx('${u.email}')">➕ Add Transaction</button>
-          <button class="btn-pw" onclick="resetPw('${u.email}')">🔑 Reset Password</button>
-          <button class="btn-del" onclick="delUser('${u.email}')">🗑️ Delete</button>
+          <button class="btn-del" onclick="suspendUser('${u.email}')">🚫 Suspend</button>
         </div>
-        <div id="tx-${u.email}"></div>
-        <button class="btn-tx" style="width:100%" onclick="toggleTx('${u.email}', this)">🧾 Show Transactions</button>
+        <div>${(u.transactions||[]).slice(0,15).map(t=>
+          `<div class="tx-mini"><span>${t.type} · ${t.asset}</span><span>${t.amount>=0?'+':''}${fmt(t.amount)} · ${t.status}</span></div>`).join('') || '<div class="tx-mini"><span>No transactions</span></div>'}</div>
       </div>
     </div>`).join('');
-  // pre-render tx lists hidden
-  list.forEach(u => loadTx(u.email));
 }
 
-function loadTx(email){
-  const a = JSON.parse(localStorage.getItem(acctKey(email)));
-  $('tx-'+email).innerHTML = (a.transactions||[]).slice(0,20).map(t=>
-    `<div class="tx-mini"><span>${t.type} · ${t.asset}</span><span>${t.amount>=0?'+':''}${fmt(t.amount)} · ${t.status}</span></div>`
-  ).join('') || '<div class="tx-mini"><span>No transactions</span></div>';
-  $('tx-'+email).style.display = 'none';
-}
-function toggleTx(email, btn){
-  const box = $('tx-'+email);
-  const show = box.style.display === 'none';
-  box.style.display = show ? 'block' : 'none';
-  btn.textContent = show ? '🧾 Hide Transactions' : '🧾 Show Transactions';
-}
-
-/* ---- EDIT ACCOUNT ---- */
+/* ---- REMOTE EDIT ---- */
 function openEdit(email){
-  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  const u = users.find(x=>x.email===email);
   $('modalBox').innerHTML = `
     <h3>Edit Account</h3>
-    <div class="m-sub">${a.name} · ${email}</div>
-    <label>Full Name</label><input id="eName" value="${a.name||''}">
-    <label>Total Deposits ($)</label><input id="eDep" type="number" value="${a.totalDeposits||0}">
-    <label>Total Profit ($)</label><input id="ePnl" type="number" value="${a.totalProfit||0}">
-    <label>Referral Bonus ($)</label><input id="eRef" type="number" value="${a.referralBonus||0}">
-    <label>Total Withdrawals ($)</label><input id="eWd" type="number" value="${a.totalWithdrawals||0}">
-    <div class="m-sub" style="margin-top:10px">Balance auto-recalculates: deposits + profit + referral − withdrawals</div>
+    <div class="m-sub">${u.name} · ${email} — applies on their device instantly</div>
+    <label>Full Name</label><input id="eName" value="${u.name||''}">
+    <label>Total Deposits ($)</label><input id="eDep" type="number" value="${u.totalDeposits||0}">
+    <label>Total Profit ($)</label><input id="ePnl" type="number" value="${u.totalProfit||0}">
+    <label>Referral Bonus ($)</label><input id="eRef" type="number" value="${u.referralBonus||0}">
+    <label>Total Withdrawals ($)</label><input id="eWd" type="number" value="${u.totalWithdrawals||0}">
     <div class="row">
       <button style="background:#1c2532;color:#e6e9ef" onclick="closeModal()">Cancel</button>
-      <button style="background:#2f7bff;color:#fff" onclick="saveEdit('${email}')">Save Changes</button>
+      <button style="background:#2f7bff;color:#fff" onclick="saveEdit('${email}')">Save &amp; Push</button>
     </div>`;
   $('modalOv').classList.add('show');
 }
 function saveEdit(email){
-  const a = JSON.parse(localStorage.getItem(acctKey(email)));
-  a.name = $('eName').value.trim() || a.name;
-  a.totalDeposits = parseFloat($('eDep').value)||0;
-  a.totalProfit   = parseFloat($('ePnl').value)||0;
-  a.referralBonus = parseFloat($('eRef').value)||0;
-  a.totalWithdrawals = parseFloat($('eWd').value)||0;
-  a.balance = a.totalDeposits + a.totalProfit + a.referralBonus - a.totalWithdrawals;
-  localStorage.setItem(acctKey(email), JSON.stringify(a));
-  closeModal(); toast('Account updated'); render();
+  const u = users.find(x=>x.email===email);
+  u.name = $('eName').value.trim() || u.name;
+  u.totalDeposits = parseFloat($('eDep').value)||0;
+  u.totalProfit   = parseFloat($('ePnl').value)||0;
+  u.referralBonus = parseFloat($('eRef').value)||0;
+  u.totalWithdrawals = parseFloat($('eWd').value)||0;
+  u.balance = u.totalDeposits + u.totalProfit + u.referralBonus - u.totalWithdrawals;
+  saveUser(u); closeModal(); toast('Saved — live on user device now');
 }
 
-/* ---- ADD MANUAL TRANSACTION ---- */
+/* ---- REMOTE TRANSACTION ---- */
 function openAddTx(email){
-  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  const u = users.find(x=>x.email===email);
   $('modalBox').innerHTML = `
     <h3>Add Transaction</h3>
-    <div class="m-sub">${a.name} · ${email}</div>
+    <div class="m-sub">${u.name} · ${email}</div>
     <label>Type</label>
     <select id="tType">
       <option>DEPOSIT</option><option>WITHDRAW</option>
@@ -241,45 +232,30 @@ function openAddTx(email){
     <label>Note / Asset</label><input id="tAsset" placeholder="e.g. Bitcoin (BTC) / Admin adjustment">
     <div class="row">
       <button style="background:#1c2532;color:#e6e9ef" onclick="closeModal()">Cancel</button>
-      <button style="background:#2f7bff;color:#fff" onclick="saveTx('${email}')">Add</button>
+      <button style="background:#2f7bff;color:#fff" onclick="saveTx('${email}')">Add &amp; Push</button>
     </div>`;
   $('modalOv').classList.add('show');
 }
 function saveTx(email){
-  const a = JSON.parse(localStorage.getItem(acctKey(email)));
+  const u = users.find(x=>x.email===email);
   const amt = parseFloat($('tAmt').value);
   if(!amt || amt<=0) return toast('Enter a valid amount');
   const type = $('tType').value, asset = $('tAsset').value.trim() || 'ADMIN';
-  a.transactions = a.transactions || [];
-  a.transactions.unshift({id:Date.now(), type, asset, amount:amt, status:'COMPLETED', date:Date.now()});
-  if(type==='DEPOSIT'){ a.totalDeposits+=amt; a.balance+=amt; }
-  else if(type==='WITHDRAW'){ a.totalWithdrawals+=amt; a.balance-=amt; }
-  else if(type==='PROFIT CREDIT'||type==='BONUS'){ a.totalProfit+=amt; a.balance+=amt; }
-  else if(type==='FEE'){ a.balance-=amt; }
-  localStorage.setItem(acctKey(email), JSON.stringify(a));
-  closeModal(); toast('Transaction added'); render();
+  u.transactions = u.transactions || [];
+  u.transactions.unshift({id:Date.now(), type, asset, amount:amt, status:'COMPLETED', date:Date.now()});
+  if(type==='DEPOSIT'){ u.totalDeposits+=amt; u.balance+=amt; }
+  else if(type==='WITHDRAW'){ u.totalWithdrawals+=amt; u.balance-=amt; }
+  else if(type==='PROFIT CREDIT'||type==='BONUS'){ u.totalProfit+=amt; u.balance+=amt; }
+  else if(type==='FEE'){ u.balance-=amt; }
+  saveUser(u); closeModal(); toast('Transaction pushed to user');
 }
 
-/* ---- RESET PASSWORD ---- */
-function resetPw(email){
-  const p1 = prompt('New password for ' + email + ' (min 6 chars):');
-  if(p1 === null) return;
-  if(p1.length < 6) return toast('Password must be 6+ characters');
-  const p2 = prompt('Repeat new password:');
-  if(p1 !== p2) return toast('Passwords do not match');
-  const users = JSON.parse(localStorage.getItem('pv_users')||'{}');
-  if(users[email]){ users[email].pass = btoa(p1); localStorage.setItem('pv_users', JSON.stringify(users)); }
-  toast('Password reset for ' + email);
-}
-
-/* ---- DELETE ACCOUNT ---- */
-function delUser(email){
-  if(!confirm('Delete ' + email + ' and ALL their data? This cannot be undone.')) return;
-  localStorage.removeItem(acctKey(email));
-  const users = JSON.parse(localStorage.getItem('pv_users')||'{}');
-  delete users[email];
-  localStorage.setItem('pv_users', JSON.stringify(users));
-  toast('Account deleted'); render();
+function suspendUser(email){
+  if(!confirm('Suspend ' + email + '? They will be signed out and blocked on next page load.')) return;
+  const u = users.find(x=>x.email===email);
+  u.suspended = true;
+  saveUser(u);
+  toast('User suspended');
 }
 
 function closeModal(){ $('modalOv').classList.remove('show'); }
