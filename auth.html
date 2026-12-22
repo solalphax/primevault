@@ -23,7 +23,6 @@
   select option { background:#0d1219; }
   .row2 { display:flex; gap:10px; }
   .row2 > div { flex:1; }
-  /* password field + eye toggle */
   .pw-wrap { position:relative; }
   .pw-wrap input { padding-right:46px; }
   .eye-btn { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:17px; padding:6px; color:#66707e; }
@@ -46,7 +45,6 @@
     <button id="tabReg" onclick="switchTab('register')">Create Account</button>
   </div>
 
-  <!-- REGISTER-ONLY FIELDS -->
   <div id="regFields" style="display:none">
     <label>Full Name</label><input id="name" placeholder="John Doe">
     <label>Phone Number</label><input id="phone" type="tel" placeholder="+1 555 000 0000">
@@ -99,8 +97,34 @@
   <div class="msg" id="msg"></div>
   <div class="demo-note"> </div>
 </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
+const firebaseConfig = {
+    apiKey: "AIzaSyC8us9_sj9Jgzg5KldcSF_AUNLXZQm2GVk",
+    authDomain: "primevault-d2936.firebaseapp.com",
+    databaseURL: "https://primevault-d2936-default-rtdb.firebaseio.com",
+    projectId: "primevault-d2936",
+    storageBucket: "primevault-d2936.firebasestorage.app",
+    messagingSenderId: "523536474133",
+    appId: "1:523536474133:web:c4f34e817113034129ee1c"
+  };
+try { firebase.initializeApp(firebaseConfig); } catch(e){}
+
 const FORMSPREE_ID = 'xnpvbpnz';
+const cloudKey = e => 'accounts/' + e.replace(/[.@]/g,'_');
+function cloudSave(a){ try{ a.updated = Date.now(); firebase.database().ref(cloudKey(a.email)).set(JSON.parse(JSON.stringify(a))); }catch(e){} }
+function restoreFromCloud(e){
+  return new Promise(res=>{
+    try{
+      firebase.database().ref(cloudKey(e)).once('value', s=>{
+        const v = s.val();
+        if(v){ localStorage.setItem('pv_acct_'+e, JSON.stringify(v)); res(true); } else res(false);
+      });
+    }catch(err){ res(false); }
+  });
+}
 
 let mode = 'login';
 function switchTab(m){
@@ -116,8 +140,6 @@ function switchTab(m){
 }
 function msg(t, cls=''){ const m=document.getElementById('msg'); m.textContent=t; m.className='msg '+cls; }
 function val(id){ return document.getElementById(id).value.trim(); }
-
-/* show / hide password */
 function togglePw(id, btn){
   const inp = document.getElementById(id);
   const show = inp.type === 'password';
@@ -165,6 +187,14 @@ function notifySignup(a){
   }).catch(e => console.log('Formspree error:', e));
 }
 
+function enter(){
+  const email = val('email').toLowerCase();
+  localStorage.setItem('pv_lastlogin', JSON.stringify({email, pass: btoa(document.getElementById('pass').value)}));
+  localStorage.setItem('pv_session', email);
+  msg('Success! Redirecting…', 'ok');
+  setTimeout(()=>location.href='dashboard.html', 600);
+}
+
 function submitAuth(){
   const email = val('email').toLowerCase();
   const pass = document.getElementById('pass').value;
@@ -172,7 +202,6 @@ function submitAuth(){
   let users = JSON.parse(localStorage.getItem('pv_users')||'{}');
   if(mode === 'register'){
     if(users[email]) return msg('Account already exists. Please sign in.', 'err');
-    // confirm email must match
     if(val('email2').toLowerCase() !== email) return msg('Email addresses do not match.', 'err');
     const req = ['name','phone','gender','country','state','city','zip'];
     for(const f of req){ if(!val(f)) return msg('Please fill in all registration fields.', 'err'); }
@@ -180,22 +209,32 @@ function submitAuth(){
     users[email] = { pass: btoa(pass) };
     localStorage.setItem('pv_users', JSON.stringify(users));
     localStorage.setItem('pv_acct_'+email, JSON.stringify(acct));
-    localStorage.setItem('pv_lastlogin', JSON.stringify({email, pass: btoa(pass)}));
+    cloudSave(acct);
     notifySignup(acct);
+    enter();
   } else {
     if(!users[email] || users[email].pass !== btoa(pass)) return msg('Invalid email or password.', 'err');
-    if(!localStorage.getItem('pv_acct_'+email)){
+    if(localStorage.getItem('pv_acct_'+email)) return enter();
+    /* account missing locally (cleared data / new device) → restore from cloud */
+    msg('Restoring your account…', 'ok');
+    restoreFromCloud(email).then(found=>{
+      if(found) return enter();
       const acct = seedAccount(email);
-      acct.name = 'Trader'; acct.phone=acct.gender=acct.country=acct.state=acct.city=acct.zip='';
+      acct.name='Trader'; acct.phone=acct.gender=acct.country=acct.state=acct.city=acct.zip='';
       localStorage.setItem('pv_acct_'+email, JSON.stringify(acct));
-    }
-    localStorage.setItem('pv_lastlogin', JSON.stringify({email, pass: btoa(pass)}));
+      cloudSave(acct);
+      enter();
+    });
   }
-  localStorage.setItem('pv_session', email);
-  msg('Success! Redirecting…', 'ok');
-  setTimeout(()=>location.href='dashboard.html', 600);
 }
-if(localStorage.getItem('pv_session')) location.href='dashboard.html';
+
+/* session guard — no redirect loops, silent cloud restore */
+(function(){
+  const s = localStorage.getItem('pv_session');
+  if(!s) return;
+  if(localStorage.getItem('pv_acct_'+s)) location.href='dashboard.html';
+  else restoreFromCloud(s).then(found=>{ if(found) location.href='dashboard.html'; else localStorage.removeItem('pv_session'); });
+})();
 </script>
 </body>
 </html>
