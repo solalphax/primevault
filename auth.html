@@ -1,239 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login — PRIMEVAULT Digital Capital</title>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Sign In — PRIMEVAULT Digital Capital</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-  body { background:#0a0e14; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px;
-    background-image:radial-gradient(ellipse at 20% 0%, rgba(47,123,255,.12), transparent 50%),
-                     radial-gradient(ellipse at 80% 100%, rgba(34,197,94,.08), transparent 50%); }
-  .box { width:100%; max-width:440px; background:#111722; border:1px solid #1c2532; border-radius:22px; padding:36px 32px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
-  .logo { text-align:center; font-size:23px; font-weight:800; }
-  .logo span { color:#2f7bff; }
-  .welcome { text-align:center; margin:10px 0 4px; font-size:18px; font-weight:800; }
-  .welcome-sub { text-align:center; color:#9aa4b2; font-size:13px; margin-bottom:24px; }
-  .tabs { display:flex; background:#0d1219; border-radius:11px; padding:4px; margin-bottom:24px; }
-  .tabs button { flex:1; padding:11px; border:none; background:transparent; color:#9aa4b2; font-weight:700; font-size:14px; border-radius:8px; cursor:pointer; transition:.15s; }
-  .tabs button.active { background:#2f7bff; color:#fff; }
-  label { display:block; font-size:13px; color:#9aa4b2; margin:14px 0 6px; }
-  input, select { width:100%; padding:13px 14px; background:#0d1219; border:1px solid #1c2532; border-radius:11px; color:#fff; font-size:14px; outline:none; transition:border-color .15s; }
-  input:focus, select:focus { border-color:#2f7bff; }
-  select option { background:#0d1219; }
-  .row2 { display:flex; gap:10px; }
-  .row2 > div { flex:1; }
-  .pw-wrap { position:relative; }
-  .pw-wrap input { padding-right:46px; }
-  .eye-btn { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:17px; padding:6px; color:#66707e; }
-  .eye-btn:hover { color:#e6e9ef; }
-  .btn { width:100%; padding:14px; margin-top:24px; background:#2f7bff; color:#fff; border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; transition:background .15s; }
-  .btn:hover { background:#1f63d8; }
-  .msg { margin-top:14px; font-size:13px; text-align:center; min-height:18px; }
-  .err { color:#ef4444; } .ok { color:#22c55e; }
-  .demo-note { margin-top:20px; font-size:12px; color:#66707e; text-align:center; line-height:1.6; }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0a0e14; --card:#111722; --border:#1c2532;
+    --accent:#2f7bff; --accent2:#1a5cff;
+    --green:#22c55e; --red:#ef4444;
+    --text:#e8eef7; --muted:#5c6b82;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px 22px}
+  .logo{text-align:center;font-size:22px;font-weight:800;letter-spacing:.5px}
+  .logo span{color:var(--accent)}
+  .tag{text-align:center;font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:5px}
+  .tabs{display:flex;background:#0d1420;border:1px solid var(--border);border-radius:12px;padding:4px;margin:20px 0}
+  .tabs button{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+  .tabs button.act{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff}
+  .fld{margin-bottom:13px}
+  .fld label{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+  .fld input,.fld select{width:100%;padding:12px 14px;background:#0d1420;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none}
+  .fld input:focus,.fld select:focus{border-color:var(--accent)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:44px}
+  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:8px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--accent2),var(--accent));margin-top:6px}
+  .err{display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:#f87171;font-size:12px;padding:10px 12px;border-radius:10px;margin-bottom:13px}
+  .ok{display:none;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:#4ade80;font-size:12px;padding:10px 12px;border-radius:10px;margin-bottom:13px}
+  .foot{text-align:center;font-size:10px;color:#4a5a72;margin-top:18px}
+  @media(min-width:900px){.card{padding:32px 30px}}
 </style>
 </head>
 <body>
-<div class="box">
+
+<script>
+/* Early session guard — if already logged in, go straight to dashboard.
+   Only redirects on a VALID JSON session (this kills the redirect loop). */
+(function(){
+  try{
+    const raw = localStorage.getItem('pv_session');
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && s.email){ location.replace('dashboard.html'); return; }
+    }
+    localStorage.removeItem('pv_session');
+  }catch(e){ localStorage.removeItem('pv_session'); }
+})();
+</script>
+
+<div class="card">
   <div class="logo">PRIME<span>VAULT</span></div>
-  <div class="welcome" id="wTitle">Welcome back 👋</div>
-  <div class="welcome-sub" id="wSub">Sign in to your trading account</div>
+  <div class="tag">Digital Capital</div>
 
   <div class="tabs">
-    <button id="tabLogin" class="active" onclick="switchTab('login')">Sign In</button>
-    <button id="tabReg" onclick="switchTab('register')">Create Account</button>
+    <button id="tabIn" class="act" onclick="showTab('in')">Sign In</button>
+    <button id="tabUp" onclick="showTab('up')">Create Account</button>
   </div>
 
-  <div id="regFields" style="display:none">
-    <label>Full Name</label><input id="name" placeholder="John Doe">
-    <label>Phone Number</label><input id="phone" type="tel" placeholder="+1 555 000 0000">
+  <div class="err" id="errBox"></div>
+  <div class="ok" id="okBox"></div>
+
+  <!-- SIGN IN -->
+  <form id="formIn" onsubmit="return doLogin(event)">
+    <div class="fld">
+      <label>Email Address</label>
+      <input type="email" id="liEmail" required autocomplete="email"/>
+    </div>
+    <div class="fld">
+      <label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="liPass" required autocomplete="current-password"/>
+        <button type="button" class="eye" onclick="togglePw('liPass',this)">👁</button>
+      </div>
+    </div>
+    <button class="btn" type="submit">SIGN IN</button>
+  </form>
+
+  <!-- REGISTER -->
+  <form id="formUp" style="display:none" onsubmit="return doRegister(event)">
+    <div class="fld"><label>Full Name</label><input type="text" id="rgName" required/></div>
     <div class="row2">
-      <div>
+      <div class="fld"><label>Phone Number</label><input type="tel" id="rgPhone" required/></div>
+      <div class="fld">
         <label>Gender</label>
-        <select id="gender">
+        <select id="rgGender" required>
           <option value="">Select…</option>
-          <option>Male</option><option>Female</option>
-          <option>Other</option><option>Prefer not to say</option>
+          <option>Male</option><option>Female</option><option>Other</option>
         </select>
       </div>
-      <div>
-        <label>Country</label>
-        <select id="country">
-          <option value="">Select…</option>
-          <option>United States</option><option>United Kingdom</option><option>Canada</option>
-          <option>Australia</option><option>Germany</option><option>France</option>
-          <option>Netherlands</option><option>Spain</option><option>Italy</option>
-          <option>Ireland</option><option>Switzerland</option><option>Sweden</option>
-          <option>Norway</option><option>Denmark</option><option>Belgium</option>
-          <option>Austria</option><option>Portugal</option><option>Poland</option>
-          <option>Nigeria</option><option>Ghana</option><option>Kenya</option>
-          <option>South Africa</option><option>India</option><option>Pakistan</option>
-          <option>Philippines</option><option>Indonesia</option><option>Malaysia</option>
-          <option>Singapore</option><option>UAE</option><option>Saudi Arabia</option>
-          <option>Brazil</option><option>Mexico</option><option>Argentina</option>
-          <option>Japan</option><option>South Korea</option><option>New Zealand</option>
-        </select>
-      </div>
+    </div>
+    <div class="fld"><label>Email Address</label><input type="email" id="rgEmail" required/></div>
+    <div class="fld"><label>Confirm Email</label><input type="email" id="rgEmail2" required onpaste="return false"/></div>
+    <div class="row2">
+      <div class="fld"><label>Country</label><input type="text" id="rgCountry" required/></div>
+      <div class="fld"><label>State / Province</label><input type="text" id="rgState" required/></div>
     </div>
     <div class="row2">
-      <div><label>State / Province</label><input id="state" placeholder="e.g. California"></div>
-      <div><label>City</label><input id="city" placeholder="e.g. Los Angeles"></div>
+      <div class="fld"><label>City</label><input type="text" id="rgCity" required/></div>
+      <div class="fld"><label>Zip Code</label><input type="text" id="rgZip" required/></div>
     </div>
-    <label>Zip / Postal Code</label><input id="zip" placeholder="e.g. 90001">
-  </div>
+    <div class="fld">
+      <label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="rgPass" required minlength="6" autocomplete="new-password"/>
+        <button type="button" class="eye" onclick="togglePw('rgPass',this)">👁</button>
+      </div>
+    </div>
+    <button class="btn" type="submit">CREATE ACCOUNT</button>
+  </form>
 
-  <label>Email Address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-  <div id="email2Wrap" style="display:none">
-    <label>Confirm Email Address</label><input id="email2" type="email" placeholder="Re-enter your email" onpaste="return false">
-  </div>
-  <label>Password</label>
-  <div class="pw-wrap">
-    <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password">
-    <button type="button" class="eye-btn" onclick="togglePw('pass', this)">👁️</button>
-  </div>
-
-  <button class="btn" onclick="submitAuth()">Sign In</button>
-  <div class="msg" id="msg"></div>
-  <div class="demo-note"> </div>
+  <div class="foot"> </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
+/* ================= FIREBASE ================= */
 const firebaseConfig = {
-    apiKey: "AIzaSyC8us9_sj9Jgzg5KldcSF_AUNLXZQm2GVk",
-    authDomain: "primevault-d2936.firebaseapp.com",
-    databaseURL: "https://primevault-d2936-default-rtdb.firebaseio.com",
-    projectId: "primevault-d2936",
-    storageBucket: "primevault-d2936.firebasestorage.app",
-    messagingSenderId: "523536474133",
-    appId: "1:523536474133:web:c4f34e817113034129ee1c"
-  };
-try { firebase.initializeApp(firebaseConfig); } catch(e){}
+  apiKey: "AIzaSyC8us9_sj9Jgzg5KldcSF_AUNLXZQm2GVk",
+  authDomain: "primevault-d2936.firebaseapp.com",
+  databaseURL: "https://primevault-d2936-default-rtdb.firebaseio.com",
+  projectId: "primevault-d2936",
+  storageBucket: "primevault-d2936.firebasestorage.app",
+  messagingSenderId: "523536474133",
+  appId: "1:523536474133:web:c4f34e817113034129ee1c"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
+/* ================= FORMSPREE (signup email notifications) ================= */
 const FORMSPREE_ID = 'xnpvbpnz';
-const cloudKey = e => 'accounts/' + e.replace(/[.@]/g,'_');
-function cloudSave(a){ try{ a.updated = Date.now(); firebase.database().ref(cloudKey(a.email)).set(JSON.parse(JSON.stringify(a))); }catch(e){} }
-function restoreFromCloud(e){
-  return new Promise(res=>{
-    try{
-      firebase.database().ref(cloudKey(e)).once('value', s=>{
-        const v = s.val();
-        if(v){ localStorage.setItem('pv_acct_'+e, JSON.stringify(v)); res(true); } else res(false);
-      });
-    }catch(err){ res(false); }
+function notifySignup(d){
+  try{
+    fetch('https://formspree.io/f/' + FORMSPREE_ID, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(d)
+    }).catch(()=>{});
+  }catch(e){}
+}
+
+/* ================= HELPERS ================= */
+const norm = e => (e || '').trim().toLowerCase();
+const cloudKey = e => 'accounts/' + e.replace(/[.@]/g, '_');
+const authKey  = e => 'auth/' + e.replace(/[.@]/g, '_');
+
+function cloudSave(a){
+  try{
+    a.updated = Date.now();
+    db.ref(cloudKey(a.email)).set(JSON.parse(JSON.stringify(a)));
+  }catch(e){}
+}
+/* KEY FIX: password saved to cloud so login works on ANY device */
+function cloudSavePass(email, pass){
+  try{ db.ref(authKey(email)).set({pass: btoa(pass), updated: Date.now()}); }catch(e){}
+}
+function cloudGet(ref){
+  return new Promise(res => {
+    let done = false;
+    const fin = v => { if(!done){ done = true; res(v || null); } };
+    try{ db.ref(ref).once('value', s => fin(s.val()), () => fin(null)); }
+    catch(e){ fin(null); }
+    setTimeout(() => fin(null), 4000); // never hang more than 4s
   });
 }
+const cloudGetPass  = email => cloudGet(authKey(email));
+const cloudGetAcct  = email => cloudGet(cloudKey(email));
 
-let mode = 'login';
-function switchTab(m){
-  mode = m;
-  document.getElementById('tabLogin').classList.toggle('active', m==='login');
-  document.getElementById('tabReg').classList.toggle('active', m==='register');
-  document.getElementById('regFields').style.display = m==='register' ? 'block' : 'none';
-  document.getElementById('email2Wrap').style.display = m==='register' ? 'block' : 'none';
-  document.querySelector('.btn').textContent = m==='register' ? 'Create Account' : 'Sign In';
-  document.getElementById('wTitle').textContent = m==='register' ? 'Create your account 🚀' : 'Welcome back 👋';
-  document.getElementById('wSub').textContent = m==='register' ? 'Join PRIMEVAULT Digital Capital' : 'Sign in to your trading account';
-  msg('');
+function getUsers(){ try{ return JSON.parse(localStorage.getItem('pv_users')) || {}; }catch(e){ return {}; } }
+function saveUsers(u){ try{ localStorage.setItem('pv_users', JSON.stringify(u)); }catch(e){} }
+
+function err(m){ const b = document.getElementById('errBox'); b.textContent = m; b.style.display = 'block'; document.getElementById('okBox').style.display = 'none'; }
+function ok(m){ const b = document.getElementById('okBox'); b.textContent = m; b.style.display = 'block'; document.getElementById('errBox').style.display = 'none'; }
+function clearMsg(){ document.getElementById('errBox').style.display = 'none'; document.getElementById('okBox').style.display = 'none'; }
+
+function showTab(t){
+  document.getElementById('formIn').style.display  = t === 'in' ? 'block' : 'none';
+  document.getElementById('formUp').style.display  = t === 'up' ? 'block' : 'none';
+  document.getElementById('tabIn').classList.toggle('act', t === 'in');
+  document.getElementById('tabUp').classList.toggle('act', t === 'up');
+  clearMsg();
 }
-function msg(t, cls=''){ const m=document.getElementById('msg'); m.textContent=t; m.className='msg '+cls; }
-function val(id){ return document.getElementById(id).value.trim(); }
 function togglePw(id, btn){
-  const inp = document.getElementById(id);
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  btn.textContent = show ? '🙈' : '👁️';
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  btn.textContent = i.type === 'password' ? '👁' : '🙈';
 }
 
-/* prefill sign-in from last used account */
-(function prefill(){
-  const saved = JSON.parse(localStorage.getItem('pv_lastlogin')||'null');
-  if(saved){
-    document.getElementById('email').value = saved.email;
-    document.getElementById('pass').value = atob(saved.pass);
-  }
-})();
+/* ================= REGISTER ================= */
+async function doRegister(ev){
+  ev.preventDefault();
+  clearMsg();
+  const name    = document.getElementById('rgName').value.trim();
+  const phone   = document.getElementById('rgPhone').value.trim();
+  const gender  = document.getElementById('rgGender').value;
+  const email   = norm(document.getElementById('rgEmail').value);
+  const email2  = norm(document.getElementById('rgEmail2').value);
+  const country = document.getElementById('rgCountry').value.trim();
+  const state   = document.getElementById('rgState').value.trim();
+  const city    = document.getElementById('rgCity').value.trim();
+  const zip     = document.getElementById('rgZip').value.trim();
+  const pass    = document.getElementById('rgPass').value;
 
-function seedAccount(email){
-  return {
-    email,
-    name: val('name') || 'Trader',
-    phone: val('phone'), gender: val('gender'),
-    country: val('country'), state: val('state'),
-    city: val('city'), zip: val('zip'),
-    joined: new Date().toISOString(),
-    balance: 0.00,
-    totalDeposits: 0.00,
-    totalProfit: 0.00,
-    referralBonus: 0, totalWithdrawals: 0,
-    positions: [], transactions: []
+  if(email !== email2){ err('Email addresses do not match.'); return false; }
+  if(pass.length < 6){ err('Password must be at least 6 characters.'); return false; }
+
+  let users = getUsers();
+  if(users[email]){ err('An account with this email already exists. Please sign in.'); return false; }
+  const existingCloud = await cloudGetPass(email);
+  if(existingCloud){ err('An account with this email already exists. Please sign in.'); return false; }
+
+  users[email] = {pass: btoa(pass)};
+  saveUsers(users);
+  cloudSavePass(email, pass);
+
+  const acct = {
+    email, name, phone, gender, country, state, city, zip,
+    joined: Date.now(), balance: 0, totalDeposits: 0, totalProfit: 0,
+    referralBonus: 0, totalWithdrawals: 0, positions: [], transactions: [],
+    updated: Date.now(), suspended: false
   };
+  try{ localStorage.setItem('pv_acct_' + email, JSON.stringify(acct)); }catch(e){}
+  cloudSave(acct);
+
+  notifySignup({
+    _subject: 'New PRIMEVAULT signup: ' + name,
+    name, email, phone, gender, country, state, city, zip
+  });
+
+  localStorage.setItem('pv_session', JSON.stringify({email, name}));
+  localStorage.setItem('pv_lastlogin', email);
+  location.href = 'dashboard.html';
+  return false;
 }
 
-function notifySignup(a){
-  if(FORMSPREE_ID === 'YOUR_FORM_ID') return;
-  fetch('https://formspree.io/f/' + FORMSPREE_ID, {
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body: JSON.stringify({
-      _subject: '🚨 New PRIMEVAULT Account Created',
-      'Signup Time': new Date().toLocaleString(),
-      'Name': a.name, 'Email': a.email, 'Phone': a.phone,
-      'Gender': a.gender, 'Country': a.country, 'State': a.state,
-      'City': a.city, 'Zip Code': a.zip
-    })
-  }).catch(e => console.log('Formspree error:', e));
-}
+/* ================= LOGIN ================= */
+async function doLogin(ev){
+  ev.preventDefault();
+  clearMsg();
+  const email = norm(document.getElementById('liEmail').value);
+  const pass  = document.getElementById('liPass').value;
 
-function enter(){
-  const email = val('email').toLowerCase();
-  localStorage.setItem('pv_lastlogin', JSON.stringify({email, pass: btoa(document.getElementById('pass').value)}));
-  localStorage.setItem('pv_session', email);
-  msg('Success! Redirecting…', 'ok');
-  setTimeout(()=>location.href='dashboard.html', 600);
-}
+  const users = getUsers();
+  let okLogin = !!(users[email] && users[email].pass === btoa(pass));
 
-function submitAuth(){
-  const email = val('email').toLowerCase();
-  const pass = document.getElementById('pass').value;
-  if(!email || !pass) return msg('Please fill in all fields.', 'err');
-  let users = JSON.parse(localStorage.getItem('pv_users')||'{}');
-  if(mode === 'register'){
-    if(users[email]) return msg('Account already exists. Please sign in.', 'err');
-    if(val('email2').toLowerCase() !== email) return msg('Email addresses do not match.', 'err');
-    const req = ['name','phone','gender','country','state','city','zip'];
-    for(const f of req){ if(!val(f)) return msg('Please fill in all registration fields.', 'err'); }
-    const acct = seedAccount(email);
-    users[email] = { pass: btoa(pass) };
-    localStorage.setItem('pv_users', JSON.stringify(users));
-    localStorage.setItem('pv_acct_'+email, JSON.stringify(acct));
-    cloudSave(acct);
-    notifySignup(acct);
-    enter();
-  } else {
-    if(!users[email] || users[email].pass !== btoa(pass)) return msg('Invalid email or password.', 'err');
-    if(localStorage.getItem('pv_acct_'+email)) return enter();
-    /* account missing locally (cleared data / new device) → restore from cloud */
-    msg('Restoring your account…', 'ok');
-    restoreFromCloud(email).then(found=>{
-      if(found) return enter();
-      const acct = seedAccount(email);
-      acct.name='Trader'; acct.phone=acct.gender=acct.country=acct.state=acct.city=acct.zip='';
-      localStorage.setItem('pv_acct_'+email, JSON.stringify(acct));
-      cloudSave(acct);
-      enter();
-    });
+  if(okLogin){
+    cloudSavePass(email, pass); // backfill: make sure the cloud has it too
+  }else{
+    // Not on this device (account made elsewhere?) — check the cloud
+    const cp = await cloudGetPass(email);
+    if(cp && cp.pass === btoa(pass)){
+      users[email] = {pass: cp.pass}; // cache locally for next time
+      saveUsers(users);
+      okLogin = true;
+    }
   }
+
+  if(!okLogin){ err('Incorrect email or password.'); return false; }
+
+  let acct = null;
+  try{ acct = JSON.parse(localStorage.getItem('pv_acct_' + email)); }catch(e){}
+  if(!acct){
+    acct = await cloudGetAcct(email);
+    if(acct){ try{ localStorage.setItem('pv_acct_' + email, JSON.stringify(acct)); }catch(e){} }
+  }
+  if(acct && acct.suspended){ err('This account has been suspended. Contact support.'); return false; }
+
+  localStorage.setItem('pv_session', JSON.stringify({email, name: (acct && acct.name) || 'Trader'}));
+  localStorage.setItem('pv_lastlogin', email);
+  location.href = 'dashboard.html';
+  return false;
 }
 
-/* session guard — no redirect loops, silent cloud restore */
+/* Prefill last used email on the sign-in tab */
 (function(){
-  const s = localStorage.getItem('pv_session');
-  if(!s) return;
-  if(localStorage.getItem('pv_acct_'+s)) location.href='dashboard.html';
-  else restoreFromCloud(s).then(found=>{ if(found) location.href='dashboard.html'; else localStorage.removeItem('pv_session'); });
+  try{
+    const last = localStorage.getItem('pv_lastlogin');
+    if(last) document.getElementById('liEmail').value = last;
+  }catch(e){}
 })();
 </script>
 </body>
