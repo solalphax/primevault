@@ -1,328 +1,308 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Dashboard — PRIMEVAULT Digital Capital</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-  body { background:#0a0e14; color:#e6e9ef; max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; padding:16px 18px; }
-  .icon-btn { background:none; border:none; color:#e6e9ef; font-size:20px; cursor:pointer; position:relative; }
-  .dot { position:absolute; top:0; right:0; width:8px; height:8px; background:#ef4444; border-radius:50%; }
-  .avatar { width:38px; height:38px; border-radius:50%; background:#2f7bff; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; cursor:pointer; }
-  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); opacity:0; pointer-events:none; transition:.25s; z-index:90; }
-  .overlay.open { opacity:1; pointer-events:auto; }
-  .side-menu { position:fixed; top:0; left:-300px; width:280px; height:100%; background:#0d1219; border-right:1px solid #1c2532; transition:left .28s ease; z-index:95; display:flex; flex-direction:column; }
-  .side-menu.open { left:0; }
-  .sm-head { padding:22px 20px; border-bottom:1px solid #1c2532; display:flex; align-items:center; gap:12px; }
-  .sm-logo { font-size:18px; font-weight:800; }
-  .sm-logo span { color:#2f7bff; }
-  .sm-close { margin-left:auto; background:none; border:none; color:#66707e; font-size:22px; cursor:pointer; }
-  .sm-user { display:flex; align-items:center; gap:12px; padding:18px 20px; background:#111722; }
-  .sm-user .nm { font-size:14px; font-weight:700; }
-  .sm-user .em { font-size:11px; color:#66707e; }
-  .sm-links { padding:10px 0; flex:1; overflow-y:auto; }
-  .sm-links a { display:flex; align-items:center; gap:14px; padding:13px 20px; color:#9aa4b2; font-size:14px; text-decoration:none; }
-  .sm-links a:hover, .sm-links a.active { background:#111722; color:#fff; border-left:3px solid #2f7bff; padding-left:17px; }
-  .sm-links .l-ic { width:22px; text-align:center; }
-  .sm-foot { padding:16px 20px; border-top:1px solid #1c2532; }
-  .sm-logout { display:flex; align-items:center; gap:14px; color:#ef4444; font-size:14px; cursor:pointer; }
-  .greet { padding:2px 18px 14px; }
-  .greet .hi { font-size:19px; font-weight:800; }
-  .greet .sub { font-size:12px; color:#9aa4b2; margin-top:3px; }
-  .tick-strip { overflow:hidden; border-block:1px solid #1c2532; background:#0d1219; padding:9px 0; margin-bottom:16px; }
-  .tick-inner { display:flex; gap:30px; white-space:nowrap; animation:scroll 26s linear infinite; font-size:12px; }
-  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-  .up{color:#22c55e} .down{color:#ef4444}
-  .balance-card { margin:0 16px 16px; background:linear-gradient(135deg,#1a5cff,#2f7bff); border-radius:16px; padding:22px 20px; position:relative; overflow:hidden; }
-  .balance-card::after { content:'💳'; position:absolute; right:-12px; bottom:-18px; font-size:90px; opacity:.12; }
-  .balance-card .lbl { font-size:11px; opacity:.85; letter-spacing:1px; }
-  .balance-card .tagline { font-size:16px; font-weight:700; margin:6px 0 18px; position:relative; z-index:1; }
-  .bal-actions { display:flex; gap:10px; position:relative; z-index:1; }
-  .bal-actions a { flex:1; text-decoration:none; }
-  .bal-btn { display:flex; align-items:center; justify-content:center; gap:6px; padding:12px 0; border-radius:12px; font-weight:700; font-size:13px; background:rgba(255,255,255,.14); color:#fff; }
-  .bal-btn.solid { background:#fff; color:#1a5cff; }
-  .snap { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px 16px; }
-  .snap .cell { background:#111722; border:1px solid #1c2532; border-radius:14px; padding:14px 16px; }
-  .snap .k { font-size:11px; color:#66707e; letter-spacing:.5px; }
-  .snap .v { font-size:17px; font-weight:800; margin-top:4px; }
-  .order-card { margin:0 16px 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; display:flex; align-items:center; gap:14px; cursor:pointer; }
-  .order-icon { width:44px; height:44px; border-radius:12px; background:#16233a; display:flex; align-items:center; justify-content:center; font-size:20px; }
-  .order-card h3 { font-size:15px; display:flex; align-items:center; gap:8px; }
-  .code-tag { font-size:10px; background:#1c2532; color:#9aa4b2; padding:2px 8px; border-radius:5px; font-weight:600; }
-  .order-card p { font-size:12px; color:#9aa4b2; margin-top:4px; }
-  .chev { margin-left:auto; color:#66707e; font-size:20px; }
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px 16px; }
-  .stat { background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px 16px; }
-  .stat .s-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; margin-bottom:14px; }
-  .stat .s-lbl { font-size:11px; color:#66707e; letter-spacing:.5px; }
-  .stat .s-val { font-size:19px; font-weight:800; margin-top:4px; }
-  .ig-green { background:rgba(34,197,94,.12); color:#22c55e; }
-  .ig-blue { background:rgba(47,123,255,.12); color:#2f7bff; }
-  .ig-gold { background:rgba(245,158,11,.12); color:#f59e0b; }
-  .ig-red  { background:rgba(239,68,68,.12); color:#ef4444; }
-  .trade-now { display:block; margin:0 16px 16px; text-align:center; background:#2f7bff; color:#fff; padding:16px; border-radius:14px; font-weight:800; text-decoration:none; font-size:15px; }
-  .wallet-card { margin:0 16px 16px; background:#111722; border:1px solid #1c2532; border-radius:16px; padding:18px; display:flex; align-items:center; gap:14px; cursor:pointer; }
-  .sec-head { display:flex; justify-content:space-between; align-items:center; margin:4px 18px 10px; }
-  .sec-head h3 { font-size:13px; color:#9aa4b2; letter-spacing:.5px; font-weight:700; }
-  .sec-head a { font-size:12px; color:#2f7bff; text-decoration:none; }
-  .tx { margin:0 16px 8px; background:#111722; border:1px solid #1c2532; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
-  .tx .t-l { font-size:13px; font-weight:700; }
-  .tx .t-sub { font-size:11px; color:#66707e; margin-top:2px; }
-  .tx .t-r { text-align:right; }
-  .tx .t-amt { font-size:13px; font-weight:800; }
-  .tx .t-st { font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; }
-  .st-ok { background:rgba(34,197,94,.15); color:#22c55e; }
-  .st-pend { background:rgba(245,158,11,.15); color:#f59e0b; }
-  .st-loss { background:rgba(239,68,68,.15); color:#ef4444; }
-  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#0d1219; border-top:1px solid #1c2532; display:flex; padding:10px 0 14px; z-index:50; }
-  .bottom-nav a { flex:1; text-align:center; color:#66707e; font-size:11px; text-decoration:none; }
-  .bottom-nav a.active { color:#2f7bff; }
-  .bottom-nav .n-icon { font-size:19px; display:block; margin-bottom:3px; }
-  footer { text-align:center; color:#4a5563; font-size:11px; padding:14px 0 4px; }
-  .sync-badge { font-size:9px; font-weight:800; padding:2px 8px; border-radius:10px; background:rgba(34,197,94,.15); color:#22c55e; margin-left:8px; }
-  @media (min-width: 900px){
-    body { max-width: 1080px; }
-    .bottom-nav { max-width: 1080px; }
-    .stats { grid-template-columns: repeat(4,1fr); max-width:900px; margin-left:auto; margin-right:auto; }
-    .snap { grid-template-columns: repeat(4,1fr); max-width:900px; margin-left:auto; margin-right:auto; }
-    .order-card, .wallet-card, .balance-card { max-width:720px; margin-left:auto; margin-right:auto; }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0a0e14; --card:#111722; --border:#1c2532;
+    --accent:#2f7bff; --accent2:#1a5cff;
+    --green:#22c55e; --red:#ef4444; --gold:#f59e0b;
+    --text:#e8eef7; --muted:#5c6b82; --muted2:#4a5a72;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
+  .app{max-width:480px;margin:0 auto;padding-bottom:40px}
+
+  /* Header */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px}
+  .brand{font-weight:800;font-size:16px;letter-spacing:.5px}
+  .brand span{color:var(--accent)}
+  .sync{font-size:11px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .sync .dot{width:7px;height:7px;border-radius:50%;background:var(--muted2)}
+  .sync.on{color:var(--green)}
+  .sync.on .dot{background:var(--green)}
+  .burger{background:var(--card);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:10px;font-size:17px;cursor:pointer}
+
+  /* Hero */
+  .hero{margin:6px 16px 0;padding:18px;border-radius:16px;background:linear-gradient(135deg,#111722,#0e1522);border:1px solid var(--border);position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,rgba(47,123,255,.16),transparent 55%)}
+  .hero-tag{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  .hero-name{font-size:22px;font-weight:800;margin-top:6px}
+  .hero-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+  /* Total Balance */
+  .bal-card{margin:14px 16px 0;background:linear-gradient(135deg,#111722,#0e1522);border:1px solid var(--border);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden}
+  .bal-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(47,123,255,.18),transparent 55%);pointer-events:none}
+  .bal-label{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+  .bal-amount{font-size:30px;font-weight:800;color:#fff;margin-top:6px;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+  .bal-sub{font-size:11px;color:var(--muted2);margin-top:6px}
+
+  /* Stats grid */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 16px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+  .stat-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:10px}
+  .stat-lb{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+  .stat-vl{font-size:18px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+  .ic-green{background:rgba(34,197,94,.12)}
+  .ic-blue{background:rgba(47,123,255,.12)}
+  .ic-gold{background:rgba(245,158,11,.12)}
+  .ic-red{background:rgba(239,68,68,.12)}
+
+  /* Trade button */
+  .trade-btn{display:block;margin:16px;text-align:center;padding:16px;border:none;border-radius:14px;font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--accent2),var(--accent));text-decoration:none}
+
+  /* Footer */
+  .foot{text-align:center;font-size:10px;color:var(--muted2);padding:8px 16px 24px}
+
+  /* Sidebar */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .side{position:fixed;top:0;left:-280px;width:260px;height:100%;background:#0d1420;border-right:1px solid var(--border);transition:.25s;z-index:50;display:flex;flex-direction:column}
+  .side.show{left:0}
+  .side-h{padding:20px;border-bottom:1px solid var(--border)}
+  .side-h b{font-size:16px}
+  .side-h div{font-size:12px;color:var(--muted);margin-top:3px;word-break:break-all}
+  .side a{display:flex;align-items:center;gap:12px;padding:14px 20px;color:var(--text);text-decoration:none;font-size:14px;font-weight:600;border-bottom:1px solid #131c2b}
+  .side a:active,.side a:hover{background:#121b2b}
+  .side a.out{color:var(--red);margin-top:auto;border-top:1px solid var(--border);border-bottom:none}
+
+  @media(min-width:900px){
+    .app{max-width:1080px}
+    .stats{grid-template-columns:repeat(4,1fr);margin:14px 24px 0}
+    .hero{margin:6px 24px 0}
+    .bal-card{margin:18px 24px 0}
+    .trade-btn{margin:16px 24px}
   }
 </style>
 </head>
 <body>
+<div class="app">
 
-<div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
-<div class="side-menu" id="sideMenu">
-  <div class="sm-head">
-    <div class="sm-logo">PRIME<span>VAULT</span></div>
-    <button class="sm-close" onclick="toggleMenu(false)">✕</button>
+  <div class="topbar">
+    <button class="burger" onclick="toggleSide(true)">☰</button>
+    <div class="brand">PRIME<span>VAULT</span></div>
+    <div class="sync" id="syncBadge"><span class="dot"></span><span id="syncTxt">Syncing…</span></div>
   </div>
-  <div class="sm-user">
-    <span class="avatar" id="smAvatar">P</span>
-    <div><div class="nm" id="smName">Trader</div><div class="em" id="smEmail">—</div></div>
+
+  <div class="hero">
+    <div class="hero-tag">PRIMEVAULT ACCOUNT</div>
+    <div class="hero-name" id="heroName">Trader</div>
+    <div class="hero-sub">Forex &amp; Crypto Trading</div>
   </div>
-  <div class="sm-links">
-    <a href="dashboard.html" class="active"><span class="l-ic">🏠</span>Dashboard</a>
-    <a href="trade.html"><span class="l-ic">📊</span>Trade Markets</a>
-    <a href="portfolio.html"><span class="l-ic">💼</span>Portfolio</a>
-    <a href="wallet.html?tab=deposit"><span class="l-ic">⬇</span>Deposit Funds</a>
-    <a href="wallet.html?tab=withdraw"><span class="l-ic">⬆</span>Withdraw Funds</a>
-    <a href="transactions.html"><span class="l-ic">🧾</span>Transaction History</a>
-    <a href="profile.html"><span class="l-ic">👤</span>Profile &amp; Settings</a>
-    <a href="profile.html#verification"><span class="l-ic">🛡️</span>Verification Center</a>
-    <a href="admin.html"><span class="l-ic">🛡️</span>Admin Panel</a>
-    <a href="index.html"><span class="l-ic">🌐</span>Visit Website</a>
+
+  <!-- TOTAL BALANCE -->
+  <div class="bal-card">
+    <div class="bal-label">Total Balance</div>
+    <div class="bal-amount" id="balTotal">$0.00</div>
+    <div class="bal-sub">Deposits + Profit + Bonus − Withdrawals</div>
   </div>
-  <div class="sm-foot"><div class="sm-logout" onclick="logout()">⏻&nbsp; Log Out</div></div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-ic ic-green">📈</div>
+      <div class="stat-lb">Total Profit</div>
+      <div class="stat-vl" id="spTotalProfit" style="color:var(--green)">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ic ic-blue">💰</div>
+      <div class="stat-lb">Total Deposits</div>
+      <div class="stat-vl" id="spTotalDeposits">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ic ic-gold">🎁</div>
+      <div class="stat-lb">Referral Bonus</div>
+      <div class="stat-vl" id="spReferral" style="color:var(--gold)">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ic ic-red">🏦</div>
+      <div class="stat-lb">Withdrawals</div>
+      <div class="stat-vl" id="spWithdrawals">$0.00</div>
+    </div>
+  </div>
+
+  <a class="trade-btn" href="trade.html">TRADE NOW</a>
+
+  <div class="foot"> </div>
 </div>
 
-<div class="topbar">
-  <button class="icon-btn" onclick="toggleMenu(true)">☰</button>
-  <div style="display:flex;align-items:center">
-    <button class="icon-btn" onclick="location.href='transactions.html'">🔔<span class="dot"></span></button>
-    <span class="avatar" onclick="location.href='profile.html'">P</span>
-  </div>
-</div>
-
-<div class="greet">
-  <div class="hi" id="greetHi">Welcome back</div>
-  <div class="sub">Here's your portfolio overview <span class="sync-badge" id="syncBadge" style="display:none">● SYNCED</span></div>
-</div>
-
-<div class="tick-strip"><div class="tick-inner" id="ticker"></div></div>
-
-<div class="balance-card">
-  <div class="lbl">PRIMEVAULT ACCOUNT</div>
-  <div class="tagline">Forex &amp; Crypto Trading</div>
-  <div class="bal-actions">
-    <a href="wallet.html?tab=deposit"><div class="bal-btn solid">⬇ Deposit</div></a>
-    <a href="wallet.html?tab=withdraw"><div class="bal-btn">⬆ Withdraw</div></a>
-    <a href="trade.html"><div class="bal-btn">📊 Trade</div></a>
-  </div>
-</div>
-
-<div class="snap">
-  <div class="cell"><div class="k">EQUITY</div><div class="v" id="vEq">$0.00</div></div>
-  <div class="cell"><div class="k">OPEN P/L</div><div class="v up" id="vPL">$0.00</div></div>
-</div>
-
-<div class="order-card" onclick="location.href='trade.html'">
-  <div class="order-icon">🧾</div>
-  <div>
-    <h3>Execute Trade Order <span class="code-tag">CODE</span></h3>
-    <p>Input your trade authorization code for instant execution</p>
-  </div>
-  <span class="chev">›</span>
-</div>
-
-<div class="stats">
-  <div class="stat">
-    <div class="s-icon ig-green">📈</div>
-    <div class="s-lbl">TOTAL PROFIT</div>
-    <div class="s-val" id="vProfit">$0.00</div>
-  </div>
-  <div class="stat">
-    <div class="s-icon ig-blue">⬇</div>
-    <div class="s-lbl">TOTAL DEPOSITS</div>
-    <div class="s-val" id="vDep">$0.00</div>
-  </div>
-  <div class="stat">
-    <div class="s-icon ig-gold">👥</div>
-    <div class="s-lbl">REFERRAL BONUS</div>
-    <div class="s-val" id="vRef">$0.00</div>
-  </div>
-  <div class="stat">
-    <div class="s-icon ig-red">⬆</div>
-    <div class="s-lbl">WITHDRAWALS</div>
-    <div class="s-val" id="vWd">$0.00</div>
-  </div>
-</div>
-
-<a href="trade.html" class="trade-now">Trade Now</a>
-
-<div class="wallet-card" onclick="location.href='wallet.html'">
-  <div class="order-icon">🗂️</div>
-  <div>
-    <h3 style="font-size:15px">Connect Wallet</h3>
-    <p style="font-size:12px;color:#9aa4b2;margin-top:4px">Link an external wallet to your account</p>
-  </div>
-  <span class="chev">›</span>
-</div>
-
-<div class="sec-head"><h3>RECENT ACTIVITY</h3><a href="transactions.html">View all ›</a></div>
-<div id="recentTx"></div>
-
-<div class="bottom-nav">
-  <a href="dashboard.html" class="active"><span class="n-icon">🏠</span>Home</a>
-  <a href="trade.html"><span class="n-icon">📊</span>Trade</a>
-  <a href="portfolio.html"><span class="n-icon">💼</span>Portfolio</a>
-  <a href="portfolio.html#positions"><span class="n-icon">📍</span>Positions</a>
-  <a href="profile.html"><span class="n-icon">👤</span>Account</a>
-</div>
-
-<footer> </footer>
+<div class="overlay" id="overlay" onclick="toggleSide(false)"></div>
+<nav class="side" id="sidebar">
+  <div class="side-h"><b id="sideName">Trader</b><div id="sideEmail"></div></div>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="trade.html">📈 Trade</a>
+  <a href="wallet.html">💼 Wallet</a>
+  <a href="portfolio.html">📁 Portfolio</a>
+  <a href="transactions.html">🧾 Transactions</a>
+  <a href="profile.html">⚙️ Profile</a>
+  <a href="admin.html">🛡️ Admin Panel</a>
+  <a href="#" class="out" onclick="logout();return false">🚪 Log Out</a>
+</nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
+/* ================= FIREBASE ================= */
 const firebaseConfig = {
-    apiKey: "AIzaSyC8us9_sj9Jgzg5KldcSF_AUNLXZQm2GVk",
-    authDomain: "primevault-d2936.firebaseapp.com",
-    databaseURL: "https://primevault-d2936-default-rtdb.firebaseio.com",
-    projectId: "primevault-d2936",
-    storageBucket: "primevault-d2936.firebasestorage.app",
-    messagingSenderId: "523536474133",
-    appId: "1:523536474133:web:c4f34e817113034129ee1c"
-  };
-try { firebase.initializeApp(firebaseConfig); } catch(e){}
-
-/* ============================================================
-   ★★★  EDIT YOUR FIGURES HERE  ★★★
-   (bump cfgKey version below to re-apply)  */
-const CONFIG = {
-  TOTAL_DEPOSITS: 0.00,
-  TOTAL_PROFIT:   0.00,
-  REFERRAL_BONUS: 0.00,
+  apiKey: "AIzaSyC8us9_sj9Jgzg5KldcSF_AUNLXZQm2GVk",
+  authDomain: "primevault-d2936.firebaseapp.com",
+  databaseURL: "https://primevault-d2936-default-rtdb.firebaseio.com",
+  projectId: "primevault-d2936",
+  storageBucket: "primevault-d2936.firebasestorage.app",
+  messagingSenderId: "523536474133",
+  appId: "1:523536474133:web:c4f34e817113034129ee1c"
 };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
-const email = localStorage.getItem('pv_session');
-if(!email) location.href = 'auth.html';
-const KEY = 'pv_acct_' + email;
-let acct = JSON.parse(localStorage.getItem(KEY)) || { email, name:'Trader', balance:0, totalDeposits:0, totalProfit:0, referralBonus:0, totalWithdrawals:0, positions:[], transactions:[] };
-const cloudRef = () => firebase.database().ref('accounts/' + email.replace(/[.@]/g,'_'));
+/* ================= CONFIG (edit starting figures here) ================= */
+const CONFIG = { TOTAL_DEPOSITS: 0.00, TOTAL_PROFIT: 0.00, REFERRAL_BONUS: 0.00 };
 
-function save(){ acct.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(acct)); }
-function cloudSave(){ try{ cloudRef().set(JSON.parse(JSON.stringify(acct))); document.getElementById('syncBadge').style.display='inline-block'; }catch(e){} }
-
-/* live cloud listener — admin edits appear on this device automatically */
-function startCloud(){
+/* ================= HELPERS ================= */
+const moneyFmt = n => '$' + Number(n || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const cloudKey = e => 'accounts/' + e.replace(/[.@]/g, '_');
+function cloudSave(a){
   try{
-    cloudRef().on('value', s=>{
-      const v = s.val();
-      if(!v) return;
-      if(v.suspended){ localStorage.removeItem('pv_session'); location.href='auth.html'; return; }
-      if(!acct.updated || v.updated >= acct.updated){ acct = v; localStorage.setItem(KEY, JSON.stringify(acct)); document.getElementById('syncBadge').style.display='inline-block'; render(); }
-    });
-  }catch(e){}
+    a.updated = Date.now();
+    db.ref(cloudKey(a.email)).set(JSON.parse(JSON.stringify(a)));
+    setSync(true);
+  }catch(e){ setSync(false); }
+}
+function setSync(on){
+  const b = document.getElementById('syncBadge');
+  const t = document.getElementById('syncTxt');
+  if(!b || !t) return;
+  b.classList.toggle('on', !!on);
+  t.textContent = on ? 'Synced' : 'Offline';
+}
+function restoreFromCloud(email){
+  return new Promise(res => {
+    try{
+      db.ref(cloudKey(email)).once('value', s => {
+        const v = s.val();
+        if(v){ try{ localStorage.setItem('pv_acct_' + email, JSON.stringify(v)); }catch(e){} }
+        res(v || null);
+      });
+    }catch(e){ res(null); }
+  });
 }
 
-/* apply CONFIG once (bump version to re-apply) */
-const cfgKey = 'pv_cfg_applied_v3_' + email;
-if(!localStorage.getItem(cfgKey)){
-  acct.totalDeposits = CONFIG.TOTAL_DEPOSITS;
-  acct.totalProfit   = CONFIG.TOTAL_PROFIT;
-  acct.referralBonus = CONFIG.REFERRAL_BONUS;
-  acct.balance = CONFIG.TOTAL_DEPOSITS + CONFIG.TOTAL_PROFIT + CONFIG.REFERRAL_BONUS - acct.totalWithdrawals;
-  save(); localStorage.setItem(cfgKey,'1');
+/* ================= SESSION & ACCOUNT ================= */
+let session = null, acct = null;
+
+function loadSession(){
+  try{ session = JSON.parse(localStorage.getItem('pv_session')); }catch(e){ session = null; }
 }
 
-let prices = JSON.parse(localStorage.getItem('pv_prices')||'[]');
-const fmt = n => '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-
-(function(){
-  const h = new Date().getHours();
-  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  document.getElementById('greetHi').textContent = part + ', ' + (acct.name||'Trader').split(' ')[0];
-  document.getElementById('smName').textContent = acct.name || 'Trader';
-  document.getElementById('smEmail').textContent = email;
-  document.getElementById('smAvatar').textContent = (acct.name||'P')[0].toUpperCase();
-})();
-
-function toggleMenu(open){
-  document.getElementById('sideMenu').classList.toggle('open', open);
-  document.getElementById('overlay').classList.toggle('open', open);
+async function loadAccount(){
+  let a = null;
+  try{ a = JSON.parse(localStorage.getItem('pv_acct_' + session.email)); }catch(e){}
+  if(!a){ a = await restoreFromCloud(session.email); }
+  if(!a){
+    // Brand-new account, never seen on any device
+    a = {
+      email: session.email, name: session.name || 'Trader', phone: '', gender: '',
+      country: '', state: '', city: '', zip: '', joined: Date.now(),
+      balance: 0, totalDeposits: 0, totalProfit: 0, referralBonus: 0,
+      totalWithdrawals: 0, positions: [], transactions: [],
+      updated: Date.now(), suspended: false
+    };
+  }
+  acct = a;
+  applyConfig();
+  saveAcct();
 }
-function logout(){ localStorage.removeItem('pv_session'); location.href='auth.html'; }
 
-function equity(){ return acct.totalDeposits + acct.totalProfit + acct.referralBonus - acct.totalWithdrawals; }
-function pnlOf(p){
-  const a = prices.find(x=>x.sym===p.sym);
-  const price = a ? a.p : p.entry;
-  return (price - p.entry)/p.entry * p.margin * p.lev * (p.dir==='LONG'?1:-1);
+function applyConfig(){
+  const cfgKey = 'pv_cfg_applied_v3_' + acct.email;
+  if(localStorage.getItem(cfgKey) !== acct.email){
+    acct.totalDeposits = CONFIG.TOTAL_DEPOSITS;
+    acct.totalProfit   = CONFIG.TOTAL_PROFIT;
+    acct.referralBonus = CONFIG.REFERRAL_BONUS;
+    acct.totalWithdrawals = 0;
+    acct.balance = CONFIG.TOTAL_DEPOSITS;
+    localStorage.setItem(cfgKey, acct.email);
+  }
 }
-function renderTicker(){
-  if(!prices.length) return;
-  document.getElementById('ticker').innerHTML = prices.concat(prices).map(a=>
-    `<span><b>${a.sym}</b> $${a.p.toLocaleString()} <span class="${a.chg>=0?'up':'down'}">${a.chg>=0?'▲':'▼'}${Math.abs(a.chg||0).toFixed(2)}%</span></span>`).join('');
+
+function saveAcct(){
+  try{ localStorage.setItem('pv_acct_' + acct.email, JSON.stringify(acct)); }catch(e){}
+  cloudSave(acct);
 }
+
+/* ================= RENDER ================= */
 function render(){
-  const upl = (acct.positions||[]).reduce((s,p)=>s+pnlOf(p),0);
-  document.getElementById('vEq').textContent = fmt(equity() + upl);
-  const plEl = document.getElementById('vPL');
-  plEl.textContent = (upl>=0?'+':'') + fmt(upl);
-  plEl.className = 'v ' + (upl>=0?'up':'down');
-  document.getElementById('vProfit').textContent = fmt(acct.totalProfit);
-  document.getElementById('vDep').textContent = fmt(acct.totalDeposits);
-  document.getElementById('vRef').textContent = fmt(acct.referralBonus);
-  document.getElementById('vWd').textContent = fmt(acct.totalWithdrawals);
-  renderTicker();
-  const txs = (acct.transactions||[]).slice(0,3);
-  document.getElementById('recentTx').innerHTML = txs.length ? txs.map(t=>{
-    const st = (t.status==='COMPLETED'||t.status==='EXECUTED'||t.status==='CREDITED') ? 'st-ok' : t.status==='LOSS' ? 'st-loss' : 'st-pend';
-    return `<div class="tx" onclick="location.href='transactions.html'">
-      <div><div class="t-l">${t.type}</div><div class="t-sub">${t.asset} · ${new Date(t.date).toLocaleDateString()}</div></div>
-      <div class="t-r"><div class="t-amt ${t.amount>=0?'up':'down'}">${t.amount>=0?'+':''}${fmt(t.amount)}</div><span class="t-st ${st}">${t.status}</span></div>
-    </div>`;
-  }).join('') : '<div class="tx"><div class="t-sub">No activity yet</div></div>';
+  document.getElementById('heroName').textContent  = acct.name || 'Trader';
+  document.getElementById('sideName').textContent  = acct.name || 'Trader';
+  document.getElementById('sideEmail').textContent = acct.email;
+  document.getElementById('spTotalProfit').textContent   = moneyFmt(acct.totalProfit);
+  document.getElementById('spTotalDeposits').textContent = moneyFmt(acct.totalDeposits);
+  document.getElementById('spReferral').textContent      = moneyFmt(acct.referralBonus);
+  document.getElementById('spWithdrawals').textContent   = moneyFmt(acct.totalWithdrawals);
+  renderBalance();
 }
 
-/* engine: completes stale deposits only — NO profit accrual (admin-controlled) */
-setInterval(()=>{
+function renderBalance(){
+  const bal = (acct.totalDeposits || 0) + (acct.totalProfit || 0) + (acct.referralBonus || 0) - (acct.totalWithdrawals || 0);
+  document.getElementById('balTotal').textContent = moneyFmt(bal);
+}
+
+/* ================= ENGINE (sweeps stale PENDING deposits only) ================= */
+function sweepDeposits(){
   let changed = false;
-  (acct.transactions||[]).forEach(t=>{
-    if(t.type==='DEPOSIT' && t.status==='PENDING' && Date.now()-t.date > 30000){
-      t.status='COMPLETED'; acct.totalDeposits+=t.amount; acct.balance+=t.amount; changed=true;
+  const now = Date.now();
+  (acct.transactions || []).forEach(tx => {
+    if(tx.type === 'DEPOSIT' && tx.status === 'PENDING' && now - (tx.time || 0) > 30000){
+      tx.status = 'CONFIRMED';
+      acct.totalDeposits = (acct.totalDeposits || 0) + tx.amount;
+      acct.balance = (acct.balance || 0) + tx.amount;
+      changed = true;
     }
   });
-  if(changed){ save(); cloudSave(); }
-  render();
-}, 4000);
+  if(changed) saveAcct();
+}
 
-setInterval(()=>{ prices = JSON.parse(localStorage.getItem('pv_prices')||'[]'); render(); }, 2500);
-startCloud();
-render();
+/* ================= CLOUD LISTENER (admin edits propagate here) ================= */
+function startCloudListener(){
+  db.ref(cloudKey(acct.email)).on('value', s => {
+    const v = s.val();
+    if(!v) return;
+    if(v.suspended){ forceLogout('This account has been suspended.'); return; }
+    if(v.updated && acct.updated && v.updated >= acct.updated && v.updated !== acct.updated){
+      acct = v;
+      try{ localStorage.setItem('pv_acct_' + acct.email, JSON.stringify(acct)); }catch(e){}
+      render();
+    }
+  });
+}
+
+/* ================= NAV & AUTH ================= */
+function toggleSide(open){
+  document.getElementById('sidebar').classList.toggle('show', open);
+  document.getElementById('overlay').classList.toggle('show', open);
+}
+function logout(){
+  localStorage.removeItem('pv_session');
+  location.href = 'auth.html';
+}
+function forceLogout(msg){
+  try{ localStorage.removeItem('pv_session'); }catch(e){}
+  if(msg) alert(msg);
+  location.href = 'auth.html';
+}
+
+/* ================= BOOT ================= */
+(async function(){
+  loadSession();
+  if(!session || !session.email){ location.replace('auth.html'); return; }
+  await loadAccount();
+  if(acct.suspended){ forceLogout('This account has been suspended.'); return; }
+  render();
+  startCloudListener();
+  sweepDeposits();
+  setInterval(sweepDeposits, 10000);
+})();
 </script>
 </body>
-</html>
+</html> 
