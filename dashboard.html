@@ -15,6 +15,12 @@
   body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
   .app{max-width:480px;margin:0 auto;padding-bottom:40px}
 
+  /* Boot splash — stops the page flash/flicker while loading */
+  #splash{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  #splash .spin{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #splash p{font-size:12px;color:var(--muted);letter-spacing:1px}
+
   /* Header */
   .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px}
   .brand{font-weight:800;font-size:16px;letter-spacing:.5px}
@@ -78,6 +84,8 @@
 </style>
 </head>
 <body>
+<div id="splash"><div class="spin"></div><p>Loading…</p></div>
+
 <div class="app">
 
   <div class="topbar">
@@ -156,12 +164,13 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-/* ================= CONFIG (edit starting figures here) ================= */
+/* ================= CONFIG (starting figures for brand-new accounts) ================= */
 const CONFIG = { TOTAL_DEPOSITS: 0.00, TOTAL_PROFIT: 0.00, REFERRAL_BONUS: 0.00 };
 
 /* ================= HELPERS ================= */
 const moneyFmt = n => '$' + Number(n || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const cloudKey = e => 'accounts/' + e.replace(/[.@]/g, '_');
+
 function cloudSave(a){
   try{
     a.updated = Date.now();
@@ -178,21 +187,36 @@ function setSync(on){
 }
 function restoreFromCloud(email){
   return new Promise(res => {
+    let done = false;
+    const fin = v => { if(!done){ done = true; res(v || null); } };
     try{
       db.ref(cloudKey(email)).once('value', s => {
         const v = s.val();
         if(v){ try{ localStorage.setItem('pv_acct_' + email, JSON.stringify(v)); }catch(e){} }
-        res(v || null);
-      });
-    }catch(e){ res(null); }
+        fin(v);
+      }, () => fin(null));
+    }catch(e){ fin(null); }
+    setTimeout(() => fin(null), 4000); // never hang more than 4s
   });
 }
 
-/* ================= SESSION & ACCOUNT ================= */
+/* ================= SESSION & ACCOUNT =================
+   FIX: tolerant parsing — old sessions were a plain email string,
+   new ones are JSON. Accepts both, so no more redirect loop. */
 let session = null, acct = null;
 
 function loadSession(){
-  try{ session = JSON.parse(localStorage.getItem('pv_session')); }catch(e){ session = null; }
+  session = null;
+  try{
+    const raw = localStorage.getItem('pv_session');
+    if(!raw) return;
+    session = JSON.parse(raw);
+    if(typeof session === 'string') session = {email: session};
+    if(!session || !session.email) session = null;
+  }catch(e){
+    const raw = localStorage.getItem('pv_session');
+    session = raw ? {email: raw} : null;
+  }
 }
 
 async function loadAccount(){
@@ -200,7 +224,6 @@ async function loadAccount(){
   try{ a = JSON.parse(localStorage.getItem('pv_acct_' + session.email)); }catch(e){}
   if(!a){ a = await restoreFromCloud(session.email); }
   if(!a){
-    // Brand-new account, never seen on any device
     a = {
       email: session.email, name: session.name || 'Trader', phone: '', gender: '',
       country: '', state: '', city: '', zip: '', joined: Date.now(),
@@ -295,14 +318,29 @@ function forceLogout(msg){
 /* ================= BOOT ================= */
 (async function(){
   loadSession();
-  if(!session || !session.email){ location.replace('auth.html'); return; }
+  if(!session || !session.email){
+    // Bounce guard: if we came back here within 3 seconds, the session is
+    // corrupt — clear it once instead of looping forever
+    const t = Date.now();
+    const last = Number(sessionStorage.getItem('pv_bounce') || 0);
+    if(t - last < 3000){
+      sessionStorage.removeItem('pv_bounce');
+      try{ localStorage.removeItem('pv_session'); }catch(e){}
+    }else{
+      sessionStorage.setItem('pv_bounce', t);
+    }
+    location.replace('auth.html');
+    return;
+  }
+  sessionStorage.removeItem('pv_bounce');
   await loadAccount();
   if(acct.suspended){ forceLogout('This account has been suspended.'); return; }
   render();
   startCloudListener();
   sweepDeposits();
   setInterval(sweepDeposits, 10000);
+  document.getElementById('splash').style.display = 'none';
 })();
 </script>
 </body>
-</html> 
+</html>
