@@ -38,17 +38,21 @@
 <body>
 
 <script>
-/* Early session guard — if already logged in, go straight to dashboard.
-   Only redirects on a VALID JSON session (this kills the redirect loop). */
+/* Early session guard — accepts BOTH formats:
+   plain email string (what all your other pages use) and JSON {email,name}.
+   Only redirects when we can confirm a real email — this kills redirect loops. */
 (function(){
   try{
     const raw = localStorage.getItem('pv_session');
-    if(raw){
+    if(!raw) return;
+    try{
       const s = JSON.parse(raw);
       if(s && s.email){ location.replace('dashboard.html'); return; }
+    }catch(e){
+      if(raw.indexOf('@') !== -1){ location.replace('dashboard.html'); return; }
     }
     localStorage.removeItem('pv_session');
-  }catch(e){ localStorage.removeItem('pv_session'); }
+  }catch(e){}
 })();
 </script>
 
@@ -168,8 +172,8 @@ function cloudGet(ref){
     setTimeout(() => fin(null), 4000); // never hang more than 4s
   });
 }
-const cloudGetPass  = email => cloudGet(authKey(email));
-const cloudGetAcct  = email => cloudGet(cloudKey(email));
+const cloudGetPass = email => cloudGet(authKey(email));
+const cloudGetAcct = email => cloudGet(cloudKey(email));
 
 function getUsers(){ try{ return JSON.parse(localStorage.getItem('pv_users')) || {}; }catch(e){ return {}; } }
 function saveUsers(u){ try{ localStorage.setItem('pv_users', JSON.stringify(u)); }catch(e){} }
@@ -179,8 +183,8 @@ function ok(m){ const b = document.getElementById('okBox'); b.textContent = m; b
 function clearMsg(){ document.getElementById('errBox').style.display = 'none'; document.getElementById('okBox').style.display = 'none'; }
 
 function showTab(t){
-  document.getElementById('formIn').style.display  = t === 'in' ? 'block' : 'none';
-  document.getElementById('formUp').style.display  = t === 'up' ? 'block' : 'none';
+  document.getElementById('formIn').style.display = t === 'in' ? 'block' : 'none';
+  document.getElementById('formUp').style.display = t === 'up' ? 'block' : 'none';
   document.getElementById('tabIn').classList.toggle('act', t === 'in');
   document.getElementById('tabUp').classList.toggle('act', t === 'up');
   clearMsg();
@@ -209,7 +213,7 @@ async function doRegister(ev){
   if(email !== email2){ err('Email addresses do not match.'); return false; }
   if(pass.length < 6){ err('Password must be at least 6 characters.'); return false; }
 
-  let users = getUsers();
+  const users = getUsers();
   if(users[email]){ err('An account with this email already exists. Please sign in.'); return false; }
   const existingCloud = await cloudGetPass(email);
   if(existingCloud){ err('An account with this email already exists. Please sign in.'); return false; }
@@ -232,7 +236,9 @@ async function doRegister(ev){
     name, email, phone, gender, country, state, city, zip
   });
 
-  localStorage.setItem('pv_session', JSON.stringify({email, name}));
+  /* Plain email string format — this is what ALL your pages understand.
+     Do NOT change this to JSON without updating every page's guard. */
+  localStorage.setItem('pv_session', email);
   localStorage.setItem('pv_lastlogin', email);
   location.href = 'dashboard.html';
   return false;
@@ -270,7 +276,8 @@ async function doLogin(ev){
   }
   if(acct && acct.suspended){ err('This account has been suspended. Contact support.'); return false; }
 
-  localStorage.setItem('pv_session', JSON.stringify({email, name: (acct && acct.name) || 'Trader'}));
+  /* Plain email string format — matches every page's session guard */
+  localStorage.setItem('pv_session', email);
   localStorage.setItem('pv_lastlogin', email);
   location.href = 'dashboard.html';
   return false;
